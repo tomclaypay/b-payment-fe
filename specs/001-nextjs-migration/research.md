@@ -32,6 +32,8 @@ Bản thử Next: 174 KB khi gần như chưa có giao diện, 338 KB khi trang 
 - **Rationale**: Thư viện chạy được trong trình duyệt với Turbopack mà không cần cấu hình, và tạo khối mã hoá 256 byte từ khoá công khai thật. Giữ nguyên hàm nghĩa là không có rủi ro lệch với hệ thống phía sau (FR-013). `genKeyPair` không được gọi ở đâu nhưng in khoá riêng ra nhật ký, trái với FR-014.
 - **Alternatives considered**: Web Crypto có sẵn trong trình duyệt. Cách này giải mã ra kết quả giống hệt `node-rsa` trong cả 4 phép thử (ngắn, tiếng Việt có dấu, dài nhiều khối, vừa khít một khối) và bớt khoảng 164 KB. Bị loại vì `crypto.subtle` không tồn tại khi trang chạy qua HTTP, trong khi `node-rsa` vẫn chạy. Nên xét lại nếu SC-004 không đạt và mọi môi trường đều dùng HTTPS.
 
+**Cập nhật 14/12/2026**: phép đo cho thấy `node-rsa` chiếm hơn nửa JavaScript của `/card` và làm biểu mẫu hiện chậm khoảng 1 giây. Vẫn giữ `node-rsa`, nhưng chỉ tải sau khi biểu mẫu đã hiện (`loadCrypto` trong `components/CardPayment.jsx`). Nếu lần tải đó lỗi thì lúc bấm thanh toán sẽ tải lại.
+
 Thông số hiện tại: RSA 2048, OAEP với SHA-1, khoá PEM dạng `BEGIN PUBLIC KEY` được bọc base64. Dữ liệu dài được chia thành các khối bằng nhau, mỗi khối tối đa 214 byte.
 
 ## R4. Địa chỉ trang và tham số

@@ -177,10 +177,12 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 **Independent Test**: Image mới chạy ở cổng 3000 với cấu hình hiện có; image cũ thay vào vẫn mở được cùng đường dẫn
 
-- [ ] T045 [P] [US6] Viết `.dockerignore` loại `node_modules`, `.next`, `.nuxt`, `.git`, `e2e`, `specs`, `.specify`, `.claude`. **Không** loại `.env`, vì nó cung cấp `PUPLIC_KEY`
-- [ ] T046 [P] [US6] Sửa `Dockerfile` theo `contracts/deployment.md`: `node:24-alpine`, thay `NUXT_HOST` và `NUXT_PORT` bằng `PORT=3000`, thêm `NEXT_TELEMETRY_DISABLED=1`, giữ `ARG API_URL`, `yarn install --frozen-lockfile`, `yarn build`, `yarn start`
-- [ ] T047 [US6] Bật Docker, build `Dockerfile` với `--build-arg API_URL=http://localhost:4010`, chạy `-p 3000:3000`: năm đường dẫn mở được, cổng trong container là 3000 dù `.env` ghi 3001 (cần T045, T046)
+- [X] T045 [P] [US6] Viết `.dockerignore` loại `node_modules`, `.next`, `.nuxt`, `.git`, `e2e`, `specs`, `.specify`, `.claude`. **Không** loại `.env`, vì nó cung cấp `PUPLIC_KEY`
+- [X] T046 [P] [US6] Sửa `Dockerfile` theo `contracts/deployment.md`: `node:24-alpine`, thay `NUXT_HOST` và `NUXT_PORT` bằng `PORT=3000`, thêm `NEXT_TELEMETRY_DISABLED=1`, giữ `ARG API_URL`, `yarn install --frozen-lockfile`, `yarn build`, `yarn start`
+- [X] T047 [US6] Bật Docker, build `Dockerfile` với `--build-arg API_URL=http://localhost:4010`, chạy `-p 3000:3000`: năm đường dẫn mở được, cổng trong container là 3000 dù `.env` ghi 3001 (cần T045, T046)
 - [ ] T048 [US6] Thử quay lại bản cũ theo `specs/001-nextjs-migration/contracts/deployment.md`: build image từ tag `nuxt-final`, thay cho image mới ở cùng cổng, mở lại cùng năm đường dẫn; lựa chọn ngôn ngữ đã lưu vẫn còn; trang chuyển khoản mở từ trước lúc đổi bản vẫn nhận được kết quả (cần T047)
+  - Đã đạt: đổi qua lại hai bản ở cổng 3000, năm đường dẫn mở được, giữ ngôn ngữ, trang mở từ trước vẫn nhận kết quả. Bản Nuxt lúc đó chạy trực tiếp trên máy, không phải từ image.
+  - Còn thiếu: image từ tag `nuxt-final`. `nuxt build` trong Docker xong, nhưng bước xuất image hỏng vì ổ C của máy thử hết chỗ. Cần khoảng 10 GB trống rồi chạy `git archive nuxt-final | docker build --build-arg API_URL=… -t epay-nuxt -`.
 
 **Checkpoint**: Triển khai và quay lại đều đã thử
 
@@ -192,10 +194,10 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 - [X] T049 [P] Viết `e2e/visual.spec.mjs`: chụp mọi màn hình ở 320, 390, 768, 1280, 1920px với tình huống `big`, kiểm tra không tràn ngang; tạo ảnh mẫu từ bản Nuxt bằng `--update-snapshots`, rồi so với bản Next. Sửa CSS của bản Next cho tới khi khớp, không tạo lại ảnh mẫu từ bản Next
 - [X] T050 [P] Viết `e2e/edge.spec.mjs` và cho đạt trên cả hai bản: `slow` hiện trạng thái đang tải; `html500` hiện "Không tìm thấy giao dịch"; trình duyệt chặn sao chép thì hiện thông báo và chọn số tài khoản bằng tay không dính khoảng trắng; ảnh QR hỏng vẫn đọc được thông tin; bật giảm chuyển động thì không có hiệu ứng
-- [ ] T051 Chạy toàn bộ `yarn test` và `yarn e2e` trên bản Next, rồi `yarn e2e` trên bản Nuxt; chép bảng kết quả vào `specs/001-nextjs-migration/quickstart.md`. Khác biệt duy nhất được phép là `@fr009` và `@fr025` (SC-002)
-- [ ] T052 [P] Tìm `nuxt`, `vue`, `element-ui`, `axios`, `lodash`, `.scss` trong `package.json`, `app/`, `components/`, `constants/`, `utils/`, `Dockerfile` và gỡ mọi phần còn sót (FR-023)
-- [ ] T053 Đo tốc độ và kích thước theo mục 5 của `specs/001-nextjs-migration/quickstart.md` cho cả hai bản: JavaScript không quá 332 KB gzip, `/card` không quá 481 KB; thấy thông tin trong 3 giây. Nếu `/card` không đạt, xem lại research R3
-- [ ] T054 Kiểm tra Lighthouse mọi màn hình trên cả hai bản và đi hết các luồng chỉ bằng bàn phím, theo mục 5 của `specs/001-nextjs-migration/quickstart.md` (FR-019, SC-007)
+- [X] T051 Chạy toàn bộ `yarn test` và `yarn e2e` trên bản Next, rồi `yarn e2e` trên bản Nuxt; chép bảng kết quả vào `specs/001-nextjs-migration/quickstart.md`. Khác biệt duy nhất được phép là `@fr009` và `@fr025` (SC-002)
+- [X] T052 [P] Tìm `nuxt`, `vue`, `element-ui`, `axios`, `lodash`, `.scss` trong `package.json`, `app/`, `components/`, `constants/`, `utils/`, `Dockerfile` và gỡ mọi phần còn sót (FR-023)
+- [X] T053 Đo tốc độ và kích thước theo mục 5 của `specs/001-nextjs-migration/quickstart.md` cho cả hai bản: JavaScript không quá 332 KB gzip, `/card` không quá 481 KB; thấy thông tin trong 3 giây. Nếu `/card` không đạt, xem lại research R3
+- [X] T054 Kiểm tra Lighthouse mọi màn hình trên cả hai bản và đi hết các luồng chỉ bằng bàn phím, theo mục 5 của `specs/001-nextjs-migration/quickstart.md` (FR-019, SC-007)
 - [ ] T055 Hỏi người vận hành hai điểm ở cuối `specs/001-nextjs-migration/research.md` (`--build-arg API_URL` hay proxy cùng tên miền; có ghi đè `NUXT_PORT` hoặc `NUXT_HOST` không) và sửa `specs/001-nextjs-migration/contracts/deployment.md` theo câu trả lời
 - [ ] T056 Kiểm tra với API thật ở môi trường thử theo mục 5 của `specs/001-nextjs-migration/quickstart.md`: đường dẫn đã phát hành của cả năm loại và **một lần gửi thẻ thành công**. Bắt buộc trước khi ghép vào `main` (SC-001, cần T051)
 - [ ] T057 Đưa lên và theo dõi theo mục 6 của `specs/001-nextjs-migration/quickstart.md`: ghi tỷ lệ đơn hoàn tất 7 ngày trước, so với 7 ngày sau, giảm quá 1 điểm phần trăm thì quay lại bản cũ (SC-008, cần T048, T055, T056)

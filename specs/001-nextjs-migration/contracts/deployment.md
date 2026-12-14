@@ -26,6 +26,8 @@ Dành cho người vận hành (FR-020, FR-022).
 
 `.env` được chép vào image và cung cấp `PUPLIC_KEY`, nên file `.dockerignore` mới **không** được loại `.env`. Nó loại `node_modules`, `.next`, `.git` để máy build không chép nhầm gói của hệ điều hành khác vào image.
 
+Bước cài gói xoá luôn bộ nhớ đệm của yarn (1,8 GB), nếu không nó nằm lại trong image.
+
 **Cần kiểm tra trước khi đưa lên**: nếu môi trường thật ghi đè `NUXT_PORT` hoặc `NUXT_HOST`, phải đổi sang `PORT`. Bản mới không đọc hai biến cũ.
 
 ## Lệnh

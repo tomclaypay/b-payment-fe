@@ -94,3 +94,48 @@ test("everything on the transfer page works from the keyboard", async ({ page, c
   await expect(button(page, "Đã chép")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("EP7K29QX");
 });
+
+test("another bank can be picked from the keyboard", async ({ page }) => {
+  await page.goto("/bank?order=two");
+  const bank = page.getByLabel("Chọn ngân hàng nhận");
+  await expect(bank).toHaveValue("vietcombank");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(bank).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(bank).toHaveValue("techcombank");
+  await expect(page.getByText("19036688221015")).toBeVisible();
+});
+
+test("a transfer can be picked from the keyboard", async ({ page }) => {
+  await page.goto("/virtuals?order=multi");
+  const second = page.getByRole("button", { name: /Giao dịch 2/ });
+  await expect(second).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  await expect(second).toBeFocused();
+  await expect(second).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("96800123452")).toBeVisible();
+});
+
+test("a card payment can be made from the keyboard alone", async ({ page }) => {
+  await page.goto("/card?order=x");
+  await expect(button(page, "Thanh toán")).toBeVisible();
+  await page.keyboard.press("Tab"); // language
+  await page.keyboard.press("Tab"); // card type
+  await page.keyboard.press("ArrowRight");
+  const picked = await page.locator("input[type=radio]:checked").inputValue();
+  for (const value of ["NGUYEN VAN A", "0912345678", "a@example.com", "Ha Noi"]) {
+    await page.keyboard.press("Tab");
+    await page.keyboard.type(value);
+  }
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Thanh toán")).toBeFocused();
+  await expect(button(page, "Thanh toán")).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/gateway\?/);
+  const sent = new URL(page.url()).searchParams;
+  expect(sent.get("address")).toBe("Ha Noi");
+  expect(sent.get("paymentMethodCode")).toBe(picked);
+});

@@ -53,6 +53,16 @@ BASE_URL=http://localhost:3002 yarn e2e
 
 Kịch bản `@fr009` và `@fr025` không đạt trên bản Nuxt là đúng: điều đó chứng minh bộ kiểm tra thật sự phát hiện được lỗi. Nếu một kịch bản khác hỏng trên bản Nuxt thì kịch bản đó viết sai, phải sửa trước khi dùng nó để đánh giá bản Next.
 
+**Kết quả ngày 14/12/2026** (177 kịch bản, gồm ảnh chụp):
+
+| | Bản Nuxt | Bản Next |
+|---|----------|----------|
+| Chrome, toàn bộ | 173 đạt, 4 hỏng: đúng 2 `@fr009` và 2 `@fr025` | 177 đạt |
+| WebKit (nhân của Safari), không so ảnh | Không chạy | 141 đạt |
+| `yarn test` | Không chạy | 4 đạt |
+
+Hai trong số 141 kịch bản WebKit chạy bằng bản sao có sửa, vì Playwright không cấp được quyền đọc bộ nhớ tạm cho WebKit: nội dung sao chép được ghi lại lúc gọi `writeText`.
+
 ## 4. Kịch bản phải có
 
 API giả chọn tình huống theo giá trị `order`.
@@ -84,6 +94,21 @@ Kịch bản gửi thẻ dùng một cặp khoá tạo riêng cho kiểm thử: 
 | Docker | `docker build --build-arg API_URL=… -t epay-next .` rồi chạy với `-p 3000:3000` | Trang mở được ở cổng 3000 |
 | API thật (SC-001) | Đường dẫn mẫu đã phát hành của cả năm loại, mở ở môi trường thử, gồm một lần gửi thẻ thành công | 100% đúng màn hình và đúng đơn, như bản Nuxt |
 | Gỡ nền tảng cũ (FR-023) | Tìm `nuxt`, `vue`, `element-ui` trong mã nguồn và `package.json` | Không còn kết quả nào |
+
+**Kết quả ngày 14/12/2026**, trên máy phát triển, giả lập 1,6 Mbps, trễ 150 ms, CPU chậm 4 lần, API giả:
+
+| Trang | JavaScript Nuxt → Next | Thấy thông tin, trung vị Nuxt → Next | Next, p95 | Next, dưới 3 giây |
+|-------|------------------------|--------------------------------------|-----------|-------------------|
+| `/bank` | 343 → 145 KB | 4,2 → 2,7 giây | 2,7 giây | 40/40 |
+| `/virtuals` | 337 → 145 KB | 4,1 → 2,7 giây | 2,9 giây | 40/40 |
+| `/card` | 497 → 146 KB | 4,9 → 2,7 giây | 2,8 giây | 40/40 |
+
+- Lượt đo ngay trước đó, khi máy đang làm việc khác, cho 35/40, 40/40 và 39/40. Biên còn lại mỏng: thêm mã hay ảnh vào trang thì phải đo lại.
+- API giả trả lời ngay. Thời gian xử lý của API thật cộng thẳng vào các số trên, nên cần đo lại ở T056.
+- Số của `/card` không gồm thư viện mã hoá (khoảng 170 KB), vì thư viện này tải sau khi biểu mẫu đã hiện.
+- Trợ năng: Lighthouse 100/100 ở 13 màn hình, cả hai ngôn ngữ, cả hai bản.
+- Bàn phím: sao chép, đổi ngân hàng, chọn giao dịch và gửi thẻ đều có kịch bản trong `e2e/edge.spec.mjs`.
+- Docker: trang mở được ở cổng 3000 dù `.env` ghi 3001. Image đã thử được build trước khi thêm `yarn cache clean` và trước khi đổi phông chữ.
 
 Dòng "API thật" là bắt buộc trước khi đưa lên. API giả không chứng minh được hệ thống phía sau giải mã đúng dữ liệu thẻ.
 
