@@ -1,7 +1,3 @@
-export function formatPrice(value) {
-  return value
-    ? Math.round(value)
-      .toString()
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-    : 0
+export function formatPrice(value, locale) {
+  return Math.round(value || 0).toLocaleString(locale === "en" ? "en-US" : "vi-VN");
 }

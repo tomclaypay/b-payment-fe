@@ -1,113 +1,91 @@
 <template>
-  <div v-if="order" class="mx-auto max-w-[1000px] w-full pb-20 pt-10">
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-5">
-      <div class="md:col-span-3 order-2 md:order-1">
-        <div
-          class="bg-white rounded-[10px] min-h-[500px] pb-5 px-5 md:px-8 lg:px-10"
-        >
-          <div v-if="order.status === 'PENDING'">
-            <div
-              class="border-b border-solid border-[#005030]/20 flex h-16 items-center justify-between mb-5"
-            >
-              <div class="text-black text-xl font-bold flex-1">
-                Thanh toán bằng thẻ quốc tế
-              </div>
-            </div>
+  <pay-shell v-if="!order" />
+  <pay-shell v-else :amount="order.amount" :label="$t('amount')">
+    <template #summary>
+      <OrderInfo :order="order" />
+    </template>
 
-            <div class="text-base font-bold mb-3">
-              Chọn loại thẻ được hỗ trợ sau đây:
-            </div>
-            <div class="grid grid-cols-4 gap-3 mb-5">
-              <img
-                v-for="method in methods"
-                class="w-full cursor-pointer border border-solid rounded-md"
-                :class="`${
-                  method.name === form.paymentMethodCode
-                    ? 'shadow-lg rounded-md border-[#01A1DD] opacity-100'
-                    : 'filter grayscale border-[#DDDDDD] opacity-20'
-                }`"
-                :key="method.name"
-                :src="method.logo"
-                @click="form.paymentMethodCode = method.name"
+    <Final v-if="order.status !== 'PENDING'" :result="order" />
+    <template v-else>
+      <h1 class="text-2xl font-bold lg:text-3xl">{{ $t("cardTitle") }}</h1>
+      <p class="mt-2 text-muted">{{ $t("cardIntro") }}</p>
+
+      <el-form
+        ref="form"
+        :model="form"
+        :rules="rules"
+        :validate-on-rule-change="false"
+        label-position="top"
+        hide-required-asterisk
+        autocomplete="off"
+        class="mt-8"
+        @submit.native.prevent="beforeSubmit"
+      >
+        <fieldset class="mb-6">
+          <legend class="mb-2 font-semibold">{{ $t("cardType") }}</legend>
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <label v-for="method in methods" :key="method.name">
+              <input
+                v-model="form.paymentMethodCode"
+                type="radio"
+                name="paymentMethodCode"
+                :value="method.name"
+                class="peer sr-only"
               />
-            </div>
-            <div class="text-base font-bold mb-3">Nhập thông tin:</div>
+              <img
+                :src="method.logo"
+                :alt="method.label"
+                class="w-full cursor-pointer rounded-lg border-2 border-ink/15 bg-white py-1 hover:border-ink/40 peer-checked:border-ink peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink"
+              />
+            </label>
+          </div>
+        </fieldset>
 
-            <el-form ref="form" :model="form" :rules="rules" autocomplete="off">
-              <el-form-item
-                prop="fullname"
-                class="w-full relative fullname-input"
-              >
-                <el-input
-                  v-model="form.fullname"
-                  clearable
-                  autocomplete="off"
-                  class="bg-transparen"
-                />
-                <div
-                  class="text-sm absolute top-0 left-0 right-0 bottom-0 flex items-center pl-4 pointer-events-none"
-                  :class="fullnamePlaceholderVisible ? 'block' : 'hidden'"
-                >
-                  <span class="text-[#BABEC7] mr-1">Tên đầy đủ</span>
-                  <span class="text-[#FF7A00]">(Nhập đúng tên trên thẻ)</span>
-                </div>
-              </el-form-item>
-              <el-form-item prop="mobile" class="w-full">
-                <el-input
-                  v-model="form.mobile"
-                  placeholder="Số điện thoại"
-                  type="mobile"
-                  autocomplete="off"
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="email" class="w-full">
-                <el-input
-                  v-model="form.email"
-                  placeholder="Email"
-                  type="email"
-                  autocomplete="off"
-                  clearable
-                />
-              </el-form-item>
-              <el-form-item prop="address" class="w-full">
-                <el-input
-                  v-model="form.address"
-                  placeholder="Địa chỉ"
-                  type="address"
-                  autocomplete="off"
-                  clearable
-                />
-              </el-form-item>
-              <div
-                class="rounded flex items-center justify-center h-14 w-full text-white font-bold uppercase bg-[#01A1DD] mt-12 cursor-pointer text-base"
-                @click="beforeSubmit"
-                v-loading="isLoading"
-              >
-                Thanh toán
-              </div>
-            </el-form>
-          </div>
-          <div v-else class="md:col-span-3 order-2 md:order-1">
-            <Final :result="order" />
-          </div>
-        </div>
-        <div
-          class="bg-[#FFE5CD] rounded-[10px] p-5 mt-[10px] flex items-center"
-          v-if="order.status === 'PENDING'"
+        <el-form-item prop="fullname" :label="$t('fullname')">
+          <el-input
+            id="fullname"
+            v-model="form.fullname"
+            clearable
+            autocomplete="off"
+          />
+        </el-form-item>
+        <el-form-item prop="mobile" :label="$t('mobile')">
+          <el-input
+            id="mobile"
+            v-model="form.mobile"
+            type="tel"
+            autocomplete="off"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item prop="email" :label="$t('email')">
+          <el-input
+            id="email"
+            v-model="form.email"
+            type="email"
+            autocomplete="off"
+            clearable
+          />
+        </el-form-item>
+        <el-form-item prop="address" :label="$t('address')">
+          <el-input
+            id="address"
+            v-model="form.address"
+            autocomplete="off"
+            clearable
+          />
+        </el-form-item>
+        <button
+          v-loading="isLoading"
+          type="submit"
+          class="button mt-4 w-full"
+          :disabled="isLoading"
         >
-          <img src="~/assets/images/warning.svg" class="w-6" />
-          <div class="text-sm pl-5 flex-1">
-            Vui lòng nhập đúng thông tin với thông tin thẻ thanh toán
-          </div>
-        </div>
-      </div>
-
-      <div class="md:col-span-2 order-1 md:order-2">
-        <OrderInfo :order="order" />
-      </div>
-    </div>
-  </div>
+          {{ $t("pay") }}
+        </button>
+      </el-form>
+    </template>
+  </pay-shell>
 </template>
 
 <script>
@@ -116,36 +94,16 @@ import OrderInfo from "~/components/visa/OrderInfo";
 import { rsaEncrypt } from "~/utils/crypto";
 import { methods } from "~/constants";
 
+const patternPhone = /([0-9. -+]{8,15})/;
+const patternEmail =
+  /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+
 export default {
   components: { Final, OrderInfo },
   data() {
-    const patternPhone = /([0-9. -+]{8,15})/;
-
-    const validatePhone = (rule, value, callback) => {
-      if (value === "") {
-        callback(new Error("Số điện thoại không được để trống!"));
-      } else if (!patternPhone.test(value)) {
-        callback(new Error("Số điện thoại không đúng định dạng!"));
-      } else {
-        callback();
-      }
-    };
-
-    const patternEmail =
-      /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    const validateEmail = (rule, value, callback) => {
-      if (value === "") {
-        callback(new Error("Email không được để trống!"));
-      } else if (!patternEmail.test(value)) {
-        callback(new Error("Email không đúng định dạng!"));
-      } else {
-        callback();
-      }
-    };
     return {
       order: null,
       isLoading: false,
-      fullnamePlaceholderVisible: true,
       form: {
         fullname: null,
         mobile: null,
@@ -153,31 +111,51 @@ export default {
         address: null,
         paymentMethodCode: methods[0].name,
       },
-      rules: {
-        fullname: {
-          required: true,
-          message: "Tên đầy đủ không được để trống!",
-        },
-        mobile: [{ validator: validatePhone, trigger: "blur" }],
-        email: [{ validator: validateEmail, trigger: "blur" }],
-        address: {
-          required: true,
-          message: "Địa chỉ không được để trống!",
-        },
-      },
     };
   },
   computed: {
     methods() {
       return methods;
     },
+    rules() {
+      const matches = (pattern, required, invalid) => (rule, value, callback) => {
+        if (!value) callback(new Error(required));
+        else if (!pattern.test(value)) callback(new Error(invalid));
+        else callback();
+      };
+      return {
+        fullname: { required: true, message: this.$t("fullnameRequired") },
+        mobile: [
+          {
+            validator: matches(
+              patternPhone,
+              this.$t("mobileRequired"),
+              this.$t("mobileInvalid")
+            ),
+            trigger: "blur",
+          },
+        ],
+        email: [
+          {
+            validator: matches(
+              patternEmail,
+              this.$t("emailRequired"),
+              this.$t("emailInvalid")
+            ),
+            trigger: "blur",
+          },
+        ],
+        address: { required: true, message: this.$t("addressRequired") },
+      };
+    },
   },
   watch: {
-    form: {
-      deep: true,
-      handler(newVal) {
-        this.fullnamePlaceholderVisible = !newVal.fullname;
-      },
+    // Errors already on screen have to change language too.
+    async "$i18n.locale"() {
+      await this.$nextTick();
+      (this.$refs.form?.fields || [])
+        .filter((field) => field.validateState === "error")
+        .forEach((field) => field.validate(""));
     },
   },
   mounted() {
@@ -200,16 +178,18 @@ export default {
           if (data?.cardTx?.paymentMethodCode)
             this.form.paymentMethodCode = data.cardTx.paymentMethodCode;
         }
-        this.isReady = true;
       } catch (e) {
-        if (e.response?.data?.message) {
-          this.error = e.response.data.message;
-          this.$notify.error({
-            title: "Thông báo!",
-            message: e.response.data.message,
-            duration: 3000,
-          });
-        }
+        this.showError(e);
+        this.$nuxt.error({ statusCode: 404 });
+      }
+    },
+    showError(e) {
+      if (e.response?.data?.message) {
+        this.$notify.error({
+          title: this.$t("alertTitle"),
+          message: e.response.data.message,
+          duration: 3000,
+        });
       }
     },
     beforeSubmit() {
@@ -219,7 +199,6 @@ export default {
             this.isLoading = true;
             this.onSubmit();
           } else {
-            console.log("error submit!!");
             return false;
           }
         });
@@ -243,30 +222,9 @@ export default {
         this.isLoading = false;
       } catch (e) {
         this.isLoading = false;
-        if (e.response?.data?.message) {
-          this.error = e.response.data.message;
-          this.$notify.error({
-            title: "Thông báo!",
-            message: e.response.data.message,
-            duration: 3000,
-          });
-        }
+        this.showError(e);
       }
     },
   },
 };
 </script>
-
-<style lang="scss">
-.qr-notification {
-  .el-notification__content {
-    margin-top: 0px;
-  }
-}
-
-.fullname-input {
-  input {
-    background: transparent !important;
-  }
-}
-</style>
