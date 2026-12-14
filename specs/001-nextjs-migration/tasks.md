@@ -37,9 +37,9 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 - [X] T002 [P] Viết `e2e/make-keys.mjs`: dùng `generateKeyPairSync` của `node:crypto` tạo cặp khoá RSA 2048 chỉ dành cho kiểm thử, ghi `e2e/.keys/private.pem` (PKCS#8) và `e2e/.keys/public.b64` (PEM SPKI bọc base64 trên một dòng, cùng dạng với `PUPLIC_KEY`)
 - [X] T003 [P] Viết `e2e/mock-api.mjs`: server `node:http` cổng 4010, bật CORS, chọn tình huống theo mã đơn (giải mã từ `data`), đúng các trường trong `contracts/backend-api.md` và `data-model.md` (giữ tên `vitualTx`). Tình huống: `one`, `two` (số ngân hàng), `ok`, `cancel`, `error`, `missing` (404 có `message`), `html500` (lỗi không phải JSON), `slow` (không trả lời), `multi` (ba giao dịch: một `SUCCEED`, hai `INITIAL`), `big` (amount 1250000000), `return-ok` và `return-cancel` (có `returnUrl`), `checkout` (có `cardTx.checkoutUrl`), `saved-card` (có `cardTx.paymentMethodCode`), `reject` (create-order trả 400 có `message`). `create-order` giải mã `data` bằng `e2e/.keys/private.pem` (OAEP-SHA1, từng khối 256 byte), trả `checkoutUrl` khi nội dung có đúng sáu trường theo thứ tự `fullname, mobile, email, address, paymentMethodCode, hashId`, còn lại trả 400. Có thêm hai trang đích `/gateway` và `/shop`
 - [X] T004 Dựng bản Nuxt làm mốc ở `../../epay-nuxt` theo mục 1 của `specs/001-nextjs-migration/quickstart.md`, build với khoá trong `e2e/.keys/public.b64`, chạy ở cổng 3001. Xong khi `http://localhost:3001/bank?order=one` hiện đủ thông tin (cần T001, T002, T003)
-- [ ] T005 Viết lại `package.json`: `next` 16.5.1, `react` và `react-dom` 19.3.1, `node-rsa` 1.1.1; gói phát triển `tailwindcss` 3.4.19, `postcss`, `autoprefixer`, `@playwright/test` 1.66.0. Lệnh: `dev` và `start` là `node --env-file-if-exists=.env node_modules/next/dist/bin/next dev|start`, `build` là `next build`, `test` là `node --test`, `e2e` là `playwright test`. Bỏ mọi gói Nuxt, Vue, Element UI, axios, lodash, Sass, webpack. Xoá `package-lock.json`, tạo lại `yarn.lock` bằng yarn 1.22.22 (cần T001)
-- [ ] T006 [P] Viết `next.config.mjs`: `turbopack.root` là `import.meta.dirname`, `poweredByHeader: false`, mục `env` chỉ gồm `API_URL` và `PUPLIC_KEY`. Không chặn build khi `API_URL` rỗng (research R5)
-- [ ] T007 [P] Viết `postcss.config.mjs` (tailwindcss, autoprefixer) và sửa `content` trong `tailwind.config.js` thành `./app/**/*.jsx`, `./components/**/*.jsx`; giữ nguyên phần màu
+- [X] T005 Viết lại `package.json`: `next` 16.5.1, `react` và `react-dom` 19.3.1, `node-rsa` 1.1.1; gói phát triển `tailwindcss` 3.4.19, `postcss`, `autoprefixer`, `@playwright/test` 1.66.0. Lệnh: `dev` và `start` là `node --env-file-if-exists=.env node_modules/next/dist/bin/next dev|start`, `build` là `next build`, `test` là `node --test`, `e2e` là `playwright test`. Bỏ mọi gói Nuxt, Vue, Element UI, axios, lodash, Sass, webpack. Xoá `package-lock.json`, tạo lại `yarn.lock` bằng yarn 1.22.22 (cần T001)
+- [X] T006 [P] Viết `next.config.mjs`: `turbopack.root` là `import.meta.dirname`, `poweredByHeader: false`, mục `env` chỉ gồm `API_URL` và `PUPLIC_KEY`. Không chặn build khi `API_URL` rỗng (research R5)
+- [X] T007 [P] Viết `postcss.config.mjs` (tailwindcss, autoprefixer) và sửa `content` trong `tailwind.config.js` thành `./app/**/*.jsx`, `./components/**/*.jsx`; giữ nguyên phần màu
 - [X] T008 [P] Viết `playwright.config.mjs`: thư mục `e2e`, `channel: "chrome"`, `baseURL` lấy từ `BASE_URL` (mặc định `http://localhost:3002`), `webServer` chạy `node e2e/mock-api.mjs` với `reuseExistingServer: true`, ảnh mẫu lưu ở `e2e/__screenshots__/`
 - [X] T009 [P] Thêm vào `.gitignore`: `e2e/.keys/`, `e2e/__screenshots__/`, `test-results/`, `playwright-report/`
 
@@ -51,17 +51,17 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 **⚠️ CRITICAL**: Chưa xong phần này thì chưa bắt đầu luồng nào
 
-- [ ] T010 [P] Chuyển `static/` thành `public/` bằng `git mv`
-- [ ] T011 [P] Viết `utils/api.js`: hàm `post(path, body)` dùng `fetch`, header `Content-Type: application/json` và `Accept: application/json, text/plain, */*`. Ghép địa chỉ từ `process.env.API_URL` bỏ dấu `/` ở cuối; rỗng thì gọi trên tên miền của trang. Mã ngoài 2xx thì ném lỗi kèm `message` nếu đọc được từ JSON; nội dung lỗi không phải JSON không được gây lỗi khác. Phản hồi 2xx không có nội dung trả về `null`
-- [ ] T012 [P] Sửa `constants/index.js` sang `import` ảnh SVG và dùng `.src` (giữ nguyên `name` và `label`); trong `utils/crypto.js` xoá `genKeyPair`, giữ nguyên `rsaEncrypt`
-- [ ] T013 [P] Viết `app/globals.css` gộp: ba dòng `@tailwind`, `@font-face` từ `assets/css/_fonts.scss` (đường dẫn `../assets/fonts/beVietnam/…`), `assets/css/_styles.scss`, và khối `<style>` của `components/pay/Shell.vue`, `Transfer.vue`, `Field.vue`, `Result.vue`. Viết `&__sum` và tương tự thành lớp đầy đủ như `.pay__sum`. Thêm lớp ô nhập thay Element UI: cao 56px, viền 1px `#83959f`, bo 8px, đệm ngang 15px (phải 30px khi có nút xoá), viền `#072b45` khi đang nhập và `#c22f2f` khi lỗi; nhãn đậm 600, cách ô 6px; mỗi ô cách nhau 32px; chữ lỗi 14px đặt tuyệt đối ngay dưới ô, cách 4px. Giữ khối `prefers-reduced-motion`. Xoá `assets/css/`
-- [ ] T014 [P] Viết `components/Locale.jsx` (`"use client"`): context với `locale` và `t(key, params)`, thay `{name}` như `plugins/i18n.js`; nhận ngôn ngữ ban đầu từ server. Nút đổi ngôn ngữ thuộc T043
-- [ ] T015 [P] Viết `components/pay/Result.jsx` từ `components/pay/Result.vue`, giữ `role="alert"`
-- [ ] T016 Viết `components/pay/Shell.jsx` từ `components/pay/Shell.vue`: props `amount`, `label`, `currency`, `summary`, `stand`, `children`; không có `children` thì hiện `t("loading")` với `role="status"`; không có `amount` thì để trống phần tiền (cần T014)
-- [ ] T017 [P] Viết `components/Toast.jsx`: context với hàm `notify({ title, message, duration })`, mặc định 4500 ms, tự ẩn, có nút đóng, `role="alert"`. Theo Element UI: rộng 330px, góc phải trên cách 16px, bo 8px, viền `#EBEEF5`, biểu tượng lỗi 24px, tiêu đề 16px đậm, nội dung 14px
-- [ ] T018 Viết `components/pay/NotFound.jsx` từ `layouts/error.vue` (nút tải lại gọi `window.location.reload()`) và `app/not-found.jsx` dùng nó (cần T014, T015, T016)
-- [ ] T019 Viết `app/layout.jsx`: đọc cookie `epay_lang` bằng `cookies()`, chỉ chấp nhận `en`, còn lại là `vi`; đặt `<html lang>`; metadata gồm title `EPAY`, icon `/favicon.png`, `formatDetection.telephone: false`; header với logo và chữ EPAY từ `layouts/default.vue`; bọc `Locale` và `Toast`. Xoá `pages/`, `layouts/`, `plugins/`, `store/`, `nuxt.config.js` (cần T013, T014, T017)
-- [ ] T020 Sửa `test/ui.test.mjs`: quét `t("…")` trong các file `.jsx` của `app/` và `components/` thay cho `$t("…")` trong `.vue`; giữ nguyên ba phép thử còn lại. Chạy `yarn test` (cần T018, T019)
+- [X] T010 [P] Chuyển `static/` thành `public/` bằng `git mv`
+- [X] T011 [P] Viết `utils/api.js`: hàm `post(path, body)` dùng `fetch`, header `Content-Type: application/json` và `Accept: application/json, text/plain, */*`. Ghép địa chỉ từ `process.env.API_URL` bỏ dấu `/` ở cuối; rỗng thì gọi trên tên miền của trang. Mã ngoài 2xx thì ném lỗi kèm `message` nếu đọc được từ JSON; nội dung lỗi không phải JSON không được gây lỗi khác. Phản hồi 2xx không có nội dung trả về `null`
+- [X] T012 [P] Sửa `constants/index.js` sang `import` ảnh SVG và dùng `.src` (giữ nguyên `name` và `label`); trong `utils/crypto.js` xoá `genKeyPair`, giữ nguyên `rsaEncrypt`
+- [X] T013 [P] Viết `app/globals.css` gộp: ba dòng `@tailwind`, `@font-face` từ `assets/css/_fonts.scss` (đường dẫn `../assets/fonts/beVietnam/…`), `assets/css/_styles.scss`, và khối `<style>` của `components/pay/Shell.vue`, `Transfer.vue`, `Field.vue`, `Result.vue`. Viết `&__sum` và tương tự thành lớp đầy đủ như `.pay__sum`. Thêm lớp ô nhập thay Element UI: cao 56px, viền 1px `#83959f`, bo 8px, đệm ngang 15px (phải 30px khi có nút xoá), viền `#072b45` khi đang nhập và `#c22f2f` khi lỗi; nhãn đậm 600, cách ô 6px; mỗi ô cách nhau 32px; chữ lỗi 14px đặt tuyệt đối ngay dưới ô, cách 4px. Giữ khối `prefers-reduced-motion`. Xoá `assets/css/`
+- [X] T014 [P] Viết `components/Locale.jsx` (`"use client"`): context với `locale` và `t(key, params)`, thay `{name}` như `plugins/i18n.js`; nhận ngôn ngữ ban đầu từ server. Nút đổi ngôn ngữ thuộc T043
+- [X] T015 [P] Viết `components/pay/Result.jsx` từ `components/pay/Result.vue`, giữ `role="alert"`
+- [X] T016 Viết `components/pay/Shell.jsx` từ `components/pay/Shell.vue`: props `amount`, `label`, `currency`, `summary`, `stand`, `children`; không có `children` thì hiện `t("loading")` với `role="status"`; không có `amount` thì để trống phần tiền (cần T014)
+- [X] T017 [P] Viết `components/Toast.jsx`: context với hàm `notify({ title, message, duration })`, mặc định 4500 ms, tự ẩn, có nút đóng, `role="alert"`. Theo Element UI: rộng 330px, góc phải trên cách 16px, bo 8px, viền `#EBEEF5`, biểu tượng lỗi 24px, tiêu đề 16px đậm, nội dung 14px
+- [X] T018 Viết `components/pay/NotFound.jsx` từ `layouts/error.vue` (nút tải lại gọi `window.location.reload()`) và `app/not-found.jsx` dùng nó (cần T014, T015, T016)
+- [X] T019 Viết `app/layout.jsx`: đọc cookie `epay_lang` bằng `cookies()`, chỉ chấp nhận `en`, còn lại là `vi`; đặt `<html lang>`; metadata gồm title `EPAY`, icon `/favicon.png`, `formatDetection.telephone: false`; header với logo và chữ EPAY từ `layouts/default.vue`; bọc `Locale` và `Toast`. Xoá `pages/`, `layouts/`, `plugins/`, `store/`, `nuxt.config.js` (cần T013, T014, T017)
+- [X] T020 Sửa `test/ui.test.mjs`: quét `t("…")` trong các file `.jsx` của `app/` và `components/` thay cho `$t("…")` trong `.vue`; giữ nguyên ba phép thử còn lại. Chạy `yarn test` (cần T018, T019)
 
 **Checkpoint**: `yarn build` thành công, `yarn test` đạt, đường dẫn lạ trả 404 cùng màn hình "Không tìm thấy giao dịch" bằng đúng ngôn ngữ trong cookie
 
@@ -80,14 +80,14 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Implementation for User Story 1
 
-- [ ] T023 [P] [US1] Viết `components/pay/Field.jsx` từ `components/pay/Field.vue`: sao chép giá trị gốc bằng `navigator.clipboard`, nhãn "Đã chép" trong 2 giây, huỷ hẹn giờ khi gỡ thành phần, lỗi thì gọi `notify` với `copyFailed`; chia nhóm 4 số bằng CSS, không chèn khoảng trắng vào văn bản
-- [ ] T024 [US1] Viết `components/pay/Transfer.jsx` từ `components/pay/Transfer.vue`; các slot `before`, `bank`, `stand` thành props (cần T023)
-- [ ] T025 [P] [US1] Viết `components/BankTransfer.jsx` từ `components/home/Info.vue`: ô chọn chỉ hiện khi có từ hai tài khoản; chọn sẵn phần tử đầu; nhớ theo `bankName`; tên hiển thị là `bankFullname`, không có thì `bankName`; địa chỉ VietQR chèn giá trị nguyên văn; danh sách rỗng thì không hiện gì và không gây lỗi (cần T024)
-- [ ] T026 [P] [US1] Viết `components/VirtualTransfer.jsx` từ `components/virtual/Info.vue`: đọc `vitualTx` dạng đối tượng, tên ngân hàng là `bankCode` (cần T024)
-- [ ] T027 [P] [US1] Viết `components/OrderResult.jsx` từ `components/home/Status.vue`, chưa có phần quay về: `SUCCEED` là thành công, mọi trạng thái khác là "Giao dịch bị huỷ"
-- [ ] T028 [US1] Viết `components/OrderPage.jsx` (`"use client"`) với props `path`, `view` (`"bank"` hoặc `"virtual"`), `order`: gọi `post(path, { data: encodeURIComponent(order) })` ngay khi mở rồi mỗi 10000 ms; `status` là `SUCCEED` hoặc `CANCELED` thì sang kết quả và ngừng; phản hồi rỗng thì bỏ qua; lỗi khi **chưa** có đơn thì hiện `NotFound` và ngừng; lỗi khi **đã** có đơn thì giữ nguyên và thử lại ở lần sau (FR-009); dọn bộ hẹn giờ khi gỡ thành phần. Đã có kết quả cuối thì bỏ qua mọi phản hồi về sau (FR-025) (cần T024 đến T027)
-- [ ] T029 [US1] Viết `app/page.jsx` (`/orders/load-info`, `bank`), `app/bank/page.jsx` (`/bank/deposits/load-order-info`, `bank`), `app/virtual/page.jsx` (`/virtual/deposits/load-order-info`, `virtual`): đọc `order` bằng `await searchParams` rồi truyền cho `OrderPage`. Xoá `components/home/` và `components/virtual/Info.vue` (cần T028)
-- [ ] T030 [US1] Build bản Next và chạy `e2e/transfer.spec.mjs`: mọi kịch bản đạt, kể cả `@fr009` và `@fr025`
+- [X] T023 [P] [US1] Viết `components/pay/Field.jsx` từ `components/pay/Field.vue`: sao chép giá trị gốc bằng `navigator.clipboard`, nhãn "Đã chép" trong 2 giây, huỷ hẹn giờ khi gỡ thành phần, lỗi thì gọi `notify` với `copyFailed`; chia nhóm 4 số bằng CSS, không chèn khoảng trắng vào văn bản
+- [X] T024 [US1] Viết `components/pay/Transfer.jsx` từ `components/pay/Transfer.vue`; các slot `before`, `bank`, `stand` thành props (cần T023)
+- [X] T025 [P] [US1] Viết `components/BankTransfer.jsx` từ `components/home/Info.vue`: ô chọn chỉ hiện khi có từ hai tài khoản; chọn sẵn phần tử đầu; nhớ theo `bankName`; tên hiển thị là `bankFullname`, không có thì `bankName`; địa chỉ VietQR chèn giá trị nguyên văn; danh sách rỗng thì không hiện gì và không gây lỗi (cần T024)
+- [X] T026 [P] [US1] Viết `components/VirtualTransfer.jsx` từ `components/virtual/Info.vue`: đọc `vitualTx` dạng đối tượng, tên ngân hàng là `bankCode` (cần T024)
+- [X] T027 [P] [US1] Viết `components/OrderResult.jsx` từ `components/home/Status.vue`, chưa có phần quay về: `SUCCEED` là thành công, mọi trạng thái khác là "Giao dịch bị huỷ"
+- [X] T028 [US1] Viết `components/OrderPage.jsx` (`"use client"`) với props `path`, `view` (`"bank"` hoặc `"virtual"`), `order`: gọi `post(path, { data: encodeURIComponent(order) })` ngay khi mở rồi mỗi 10000 ms; `status` là `SUCCEED` hoặc `CANCELED` thì sang kết quả và ngừng; phản hồi rỗng thì bỏ qua; lỗi khi **chưa** có đơn thì hiện `NotFound` và ngừng; lỗi khi **đã** có đơn thì giữ nguyên và thử lại ở lần sau (FR-009); dọn bộ hẹn giờ khi gỡ thành phần. Đã có kết quả cuối thì bỏ qua mọi phản hồi về sau (FR-025) (cần T024 đến T027)
+- [X] T029 [US1] Viết `app/page.jsx` (`/orders/load-info`, `bank`), `app/bank/page.jsx` (`/bank/deposits/load-order-info`, `bank`), `app/virtual/page.jsx` (`/virtual/deposits/load-order-info`, `virtual`): đọc `order` bằng `await searchParams` rồi truyền cho `OrderPage`. Xoá `components/home/` và `components/virtual/Info.vue` (cần T028)
+- [X] T030 [US1] Build bản Next và chạy `e2e/transfer.spec.mjs`: mọi kịch bản đạt, kể cả `@fr009` và `@fr025`
 
 **Checkpoint**: Ba trang chuyển khoản dùng được trọn vẹn
 
@@ -105,10 +105,10 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Implementation for User Story 2
 
-- [ ] T032 [P] [US2] Thêm `rewrites` vào `next.config.mjs` trỏ `/bank`, `/virtual`, `/virtuals`, `/card` về chính nó để nhận cả chữ hoa (research R4)
-- [ ] T033 [P] [US2] Thêm phần quay về vào `components/OrderResult.jsx`: nhận `redirectURL`, lọc bằng `safeRedirect` trong `utils/redirect.js`; hiện nút và đồng hồ từ 10, giảm mỗi giây, hiện 0, chuyển đi ở nhịp kế tiếp đúng một lần; dọn bộ hẹn giờ khi gỡ thành phần
-- [ ] T034 [US2] Trong `components/OrderPage.jsx` thêm prop `followReturnUrl`: có kết quả cuối và `returnUrl` thì chuyển đi ngay; truyền `redirectURL` xuống `OrderResult`. Bật `followReturnUrl` ở `app/bank/page.jsx` và `app/virtual/page.jsx`, không bật ở `app/page.jsx`; cả ba trang đọc thêm `redirectURL` từ `searchParams` (cần T033)
-- [ ] T035 [US2] Build bản Next và chạy `e2e/links.spec.mjs --grep-invert "@card|@virtuals"`: đạt hết
+- [X] T032 [P] [US2] Thêm `rewrites` vào `next.config.mjs` trỏ `/bank`, `/virtual`, `/virtuals`, `/card` về chính nó để nhận cả chữ hoa (research R4)
+- [X] T033 [P] [US2] Thêm phần quay về vào `components/OrderResult.jsx`: nhận `redirectURL`, lọc bằng `safeRedirect` trong `utils/redirect.js`; hiện nút và đồng hồ từ 10, giảm mỗi giây, hiện 0, chuyển đi ở nhịp kế tiếp đúng một lần; dọn bộ hẹn giờ khi gỡ thành phần
+- [X] T034 [US2] Trong `components/OrderPage.jsx` thêm prop `followReturnUrl`: có kết quả cuối và `returnUrl` thì chuyển đi ngay; truyền `redirectURL` xuống `OrderResult`. Bật `followReturnUrl` ở `app/bank/page.jsx` và `app/virtual/page.jsx`, không bật ở `app/page.jsx`; cả ba trang đọc thêm `redirectURL` từ `searchParams` (cần T033)
+- [X] T035 [US2] Build bản Next và chạy `e2e/links.spec.mjs --grep-invert "@card|@virtuals"`: đạt hết
 
 **Checkpoint**: Ba trang chuyển khoản thay được bản Nuxt mà trang bán hàng không nhận ra
 
@@ -126,10 +126,10 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Viết phần tải đơn và kết quả trong `components/CardPayment.jsx` (`"use client"`), từ `pages/card.vue`, `components/visa/Final.vue`, `components/visa/OrderInfo.vue` của tag `nuxt-final`: gọi `/card/deposits/load-order-info` một lần; có `cardTx.checkoutUrl` thì chuyển đi; có `cardTx.paymentMethodCode` thì chọn sẵn; `SUCCEED`, `CANCELED`, `ERROR` (hiện `error` nguyên văn, có nút tải lại); trạng thái lạ chỉ hiện số tiền và mã giao dịch; lỗi thì gọi `notify` nếu có `message` (3000 ms) và hiện `NotFound`
-- [ ] T038 [US3] Thêm biểu mẫu vào `components/CardPayment.jsx`: bốn loại thẻ từ `constants/index.js` bằng radio thật, mặc định `ATM`; bốn ô có nhãn, `autocomplete="off"` và nút xoá, đúng `id` và `type` như bản gốc. Quy tắc nguyên văn từ `data-model.md`: `fullname` và `address` "Không rỗng", kiểm tra khi "Gõ, rời ô, gửi"; `mobile` theo `/([0-9. -+]{8,15})/` và `email` theo `patternEmail` của bản gốc, kiểm tra khi "Rời ô, gửi". Lưu **khoá** của câu lỗi chứ không lưu câu chữ, để lỗi tự đổi theo ngôn ngữ. Gắn `aria-invalid` và `aria-describedby` cho ô có lỗi
-- [ ] T039 [US3] Thêm phần gửi vào `components/CardPayment.jsx`: `rsaEncrypt(process.env.PUPLIC_KEY, { fullname, mobile, email, address, paymentMethodCode, hashId })` đúng thứ tự này, `hashId` là mã đơn chưa mã hoá URL; gọi `/card/deposits/create-order`; khoá nút và hiện vòng xoay khi đang gửi, chặn cả lần bấm thứ hai trong cùng một nhịp; có `checkoutUrl` thì chuyển đi; lỗi thì mở lại nút và giữ dữ liệu
-- [ ] T040 [US3] Viết `app/card/page.jsx`, xoá `components/visa/`, build rồi chạy `e2e/card.spec.mjs` và `e2e/links.spec.mjs --grep @card`: đạt hết
+- [X] T037 [US3] Viết phần tải đơn và kết quả trong `components/CardPayment.jsx` (`"use client"`), từ `pages/card.vue`, `components/visa/Final.vue`, `components/visa/OrderInfo.vue` của tag `nuxt-final`: gọi `/card/deposits/load-order-info` một lần; có `cardTx.checkoutUrl` thì chuyển đi; có `cardTx.paymentMethodCode` thì chọn sẵn; `SUCCEED`, `CANCELED`, `ERROR` (hiện `error` nguyên văn, có nút tải lại); trạng thái lạ chỉ hiện số tiền và mã giao dịch; lỗi thì gọi `notify` nếu có `message` (3000 ms) và hiện `NotFound`
+- [X] T038 [US3] Thêm biểu mẫu vào `components/CardPayment.jsx`: bốn loại thẻ từ `constants/index.js` bằng radio thật, mặc định `ATM`; bốn ô có nhãn, `autocomplete="off"` và nút xoá, đúng `id` và `type` như bản gốc. Quy tắc nguyên văn từ `data-model.md`: `fullname` và `address` "Không rỗng", kiểm tra khi "Gõ, rời ô, gửi"; `mobile` theo `/([0-9. -+]{8,15})/` và `email` theo `patternEmail` của bản gốc, kiểm tra khi "Rời ô, gửi". Lưu **khoá** của câu lỗi chứ không lưu câu chữ, để lỗi tự đổi theo ngôn ngữ. Gắn `aria-invalid` và `aria-describedby` cho ô có lỗi
+- [X] T039 [US3] Thêm phần gửi vào `components/CardPayment.jsx`: `rsaEncrypt(process.env.PUPLIC_KEY, { fullname, mobile, email, address, paymentMethodCode, hashId })` đúng thứ tự này, `hashId` là mã đơn chưa mã hoá URL; gọi `/card/deposits/create-order`; khoá nút và hiện vòng xoay khi đang gửi, chặn cả lần bấm thứ hai trong cùng một nhịp; có `checkoutUrl` thì chuyển đi; lỗi thì mở lại nút và giữ dữ liệu
+- [X] T040 [US3] Viết `app/card/page.jsx`, xoá `components/visa/`, build rồi chạy `e2e/card.spec.mjs` và `e2e/links.spec.mjs --grep @card`: đạt hết
 
 **Checkpoint**: Luồng thẻ chạy trọn vẹn với API giả
 
@@ -147,7 +147,7 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Implementation for User Story 4
 
-- [ ] T042 [US4] Viết `components/SplitTransfer.jsx` từ `components/virtual/Infos.vue` (đọc `vitualTx` dạng mảng, tên ngân hàng là `bankName`, nhớ theo vị trí từ 0, `aria-pressed` trên nút); thêm `view="split"` vào `components/OrderPage.jsx`; viết `app/virtuals/page.jsx` (`/virtual/deposits/load-order-info`, có `followReturnUrl` và `redirectURL`); xoá `components/virtual/`. Build rồi chạy `e2e/split.spec.mjs` và `e2e/links.spec.mjs --grep @virtuals`: đạt hết (cần T034)
+- [X] T042 [US4] Viết `components/SplitTransfer.jsx` từ `components/virtual/Infos.vue` (đọc `vitualTx` dạng mảng, tên ngân hàng là `bankName`, nhớ theo vị trí từ 0, `aria-pressed` trên nút); thêm `view="split"` vào `components/OrderPage.jsx`; viết `app/virtuals/page.jsx` (`/virtual/deposits/load-order-info`, có `followReturnUrl` và `redirectURL`); xoá `components/virtual/`. Build rồi chạy `e2e/split.spec.mjs` và `e2e/links.spec.mjs --grep @virtuals`: đạt hết (cần T034)
 
 **Checkpoint**: Đủ năm trang; toàn bộ `e2e/links.spec.mjs` đạt
 
@@ -161,11 +161,11 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Implementation for User Story 5
 
-- [ ] T043 [US5] Thêm nút đổi ngôn ngữ từ `layouts/default.vue` vào `components/Locale.jsx`, đặt trong header của `app/layout.jsx`: đổi `locale` không tải lại trang, đổi `document.documentElement.lang`, ghi cookie `epay_lang` với `path=/; max-age=31536000; samesite=lax`, giữ thuộc tính `lang` trên nút
+- [X] T043 [US5] Thêm nút đổi ngôn ngữ từ `layouts/default.vue` vào `components/Locale.jsx`, đặt trong header của `app/layout.jsx`: đổi `locale` không tải lại trang, đổi `document.documentElement.lang`, ghi cookie `epay_lang` với `path=/; max-age=31536000; samesite=lax`, giữ thuộc tính `lang` trên nút
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T044 [US5] Viết `e2e/language.spec.mjs`, cho đạt trên bản Nuxt rồi trên bản Next: mặc định tiếng Việt; cookie `en` thì HTML từ server đã là tiếng Anh; cookie sai giá trị thì tiếng Việt; chọn xong mở lại và mở đơn khác vẫn giữ; `2.500.000` và `2,500,000`; đổi ngôn ngữ khi biểu mẫu thẻ đang có lỗi thì lỗi đổi theo, dữ liệu còn nguyên, ô chưa có lỗi không bị kiểm tra thêm; mở mọi màn hình bằng từng ngôn ngữ và đối chiếu `constants/messages.js` để không sót chữ của ngôn ngữ kia, trừ nút đổi ngôn ngữ (SC-005)
+- [X] T044 [US5] Viết `e2e/language.spec.mjs`, cho đạt trên bản Nuxt rồi trên bản Next: mặc định tiếng Việt; cookie `en` thì HTML từ server đã là tiếng Anh; cookie sai giá trị thì tiếng Việt; chọn xong mở lại và mở đơn khác vẫn giữ; `2.500.000` và `2,500,000`; đổi ngôn ngữ khi biểu mẫu thẻ đang có lỗi thì lỗi đổi theo, dữ liệu còn nguyên, ô chưa có lỗi không bị kiểm tra thêm; mở mọi màn hình bằng từng ngôn ngữ và đối chiếu `constants/messages.js` để không sót chữ của ngôn ngữ kia, trừ nút đổi ngôn ngữ (SC-005)
 
 **Checkpoint**: Mọi luồng của bản Nuxt đã có trên bản Next
 
@@ -190,8 +190,8 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 **Purpose**: Chứng minh hai bản giống nhau và đủ điều kiện đưa lên
 
-- [ ] T049 [P] Viết `e2e/visual.spec.mjs`: chụp mọi màn hình ở 320, 390, 768, 1280, 1920px với tình huống `big`, kiểm tra không tràn ngang; tạo ảnh mẫu từ bản Nuxt bằng `--update-snapshots`, rồi so với bản Next. Sửa CSS của bản Next cho tới khi khớp, không tạo lại ảnh mẫu từ bản Next
-- [ ] T050 [P] Viết `e2e/edge.spec.mjs` và cho đạt trên cả hai bản: `slow` hiện trạng thái đang tải; `html500` hiện "Không tìm thấy giao dịch"; trình duyệt chặn sao chép thì hiện thông báo và chọn số tài khoản bằng tay không dính khoảng trắng; ảnh QR hỏng vẫn đọc được thông tin; bật giảm chuyển động thì không có hiệu ứng
+- [X] T049 [P] Viết `e2e/visual.spec.mjs`: chụp mọi màn hình ở 320, 390, 768, 1280, 1920px với tình huống `big`, kiểm tra không tràn ngang; tạo ảnh mẫu từ bản Nuxt bằng `--update-snapshots`, rồi so với bản Next. Sửa CSS của bản Next cho tới khi khớp, không tạo lại ảnh mẫu từ bản Next
+- [X] T050 [P] Viết `e2e/edge.spec.mjs` và cho đạt trên cả hai bản: `slow` hiện trạng thái đang tải; `html500` hiện "Không tìm thấy giao dịch"; trình duyệt chặn sao chép thì hiện thông báo và chọn số tài khoản bằng tay không dính khoảng trắng; ảnh QR hỏng vẫn đọc được thông tin; bật giảm chuyển động thì không có hiệu ứng
 - [ ] T051 Chạy toàn bộ `yarn test` và `yarn e2e` trên bản Next, rồi `yarn e2e` trên bản Nuxt; chép bảng kết quả vào `specs/001-nextjs-migration/quickstart.md`. Khác biệt duy nhất được phép là `@fr009` và `@fr025` (SC-002)
 - [ ] T052 [P] Tìm `nuxt`, `vue`, `element-ui`, `axios`, `lodash`, `.scss` trong `package.json`, `app/`, `components/`, `constants/`, `utils/`, `Dockerfile` và gỡ mọi phần còn sót (FR-023)
 - [ ] T053 Đo tốc độ và kích thước theo mục 5 của `specs/001-nextjs-migration/quickstart.md` cho cả hai bản: JavaScript không quá 332 KB gzip, `/card` không quá 481 KB; thấy thông tin trong 3 giây. Nếu `/card` không đạt, xem lại research R3

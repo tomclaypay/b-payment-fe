@@ -175,7 +175,7 @@ for (const reply of [500, "offline", {}])
     await pay(page).click();
     await expect.poll(() => calls.length).toBe(2);
     await expect(pay(page)).toBeEnabled();
-    await expect(page.locator("[role=alert]:visible")).toHaveCount(0);
+    await expect(page.getByText("Thông báo")).toHaveCount(0);
     await expect(input(page, "email")).toHaveValue(details.email);
   });
 

@@ -16,13 +16,13 @@ test("every message has both languages with the same placeholders", () => {
   }
 });
 
-test("every $t() key used in the UI exists", () => {
-  for (const dir of ["pages", "components", "layouts"]) {
+test("every t() key used in the UI exists", () => {
+  for (const dir of ["app", "components"]) {
     for (const file of readdirSync(new URL(dir, root), { recursive: true })) {
-      if (!file.endsWith(".vue")) continue;
+      if (!file.endsWith(".jsx")) continue;
       const path = `${dir}/${file.replaceAll("\\", "/")}`;
       const source = readFileSync(new URL(path, root), "utf8");
-      for (const [, key] of source.matchAll(/\$t\(\s*["'](\w+)["']/g))
+      for (const [, key] of source.matchAll(/\bt\(\s*["'](\w+)["']/g))
         assert.ok(messages[key], `${path}: ${key}`);
     }
   }
