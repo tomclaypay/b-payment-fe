@@ -1,0 +1,11 @@
+# .env is not listed on purpose: the build reads PUPLIC_KEY from it.
+node_modules
+.next
+.nuxt
+.git
+.claude
+.specify
+specs
+e2e
+test-results
+playwright-report
