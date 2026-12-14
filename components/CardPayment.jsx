@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { methods } from "../constants";
-import { post } from "../utils/api";
+import { PATIENCE, post } from "../utils/api";
 import { useLocale } from "./Locale";
 import NotFound from "./pay/NotFound";
 import Result from "./pay/Result";
@@ -36,17 +36,26 @@ export default function CardPayment({ code }) {
   const showReason = (error) => error.reason && notify(error.reason, 3000);
 
   useEffect(() => {
-    post("/card/deposits/load-order-info", { data: encodeURIComponent(code) }).then(
-      (next) => {
-        if (!next) return;
-        setOrder(next);
-        if (next.cardTx?.checkoutUrl) window.location = next.cardTx.checkoutUrl;
-      },
-      (error) => {
-        showReason(error);
-        setFailed(true);
-      }
-    );
+    const giveUp = Date.now() + PATIENCE;
+    let timer;
+    const load = () =>
+      post("/card/deposits/load-order-info", { data: encodeURIComponent(code) }).then(
+        (next) => {
+          if (!next) return;
+          setOrder(next);
+          if (next.cardTx?.checkoutUrl) window.location = next.cardTx.checkoutUrl;
+        },
+        (error) => {
+          if (!error.refused && Date.now() < giveUp) {
+            timer = setTimeout(load, 5000);
+            return;
+          }
+          showReason(error);
+          setFailed(true);
+        }
+      );
+    load();
+    return () => clearTimeout(timer);
   }, [code]);
 
   if (failed) return <NotFound />;

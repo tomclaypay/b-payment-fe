@@ -182,7 +182,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 - **FR-021**: Bản mới PHẢI làm việc với hệ thống phía sau hiện tại mà không đòi hỏi thay đổi nào ở đó.
 - **FR-022**: Người vận hành PHẢI quay lại được bản cũ mà trang bán hàng không phải thay đổi gì.
 - **FR-023**: Khi hoàn tất, mã nguồn và các gói phụ thuộc của nền tảng cũ PHẢI được gỡ bỏ, chỉ còn một bản ứng dụng được bảo trì.
-- **FR-024**: Ngoài FR-009 và FR-025, bản mới KHÔNG được thay đổi hành vi nào khác mà khách hoặc trang bán hàng nhận thấy được.
+- **FR-024**: Ngoài FR-009 và FR-025, bản mới KHÔNG được thay đổi hành vi nào khác mà khách hoặc trang bán hàng nhận thấy được. Ngoại lệ thêm ngày 14/12/2026: lần tải đầu tiên mất mạng hoặc lỗi 5xx thì thử lại tới 90 giây thay vì báo ngay không tìm thấy.
 
 ### Key Entities
 

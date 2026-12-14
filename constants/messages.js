@@ -2,6 +2,10 @@
 export default {
   otherLanguage: { vi: "English", en: "Tiếng Việt" },
   loading: { vi: "Đang tải giao dịch…", en: "Loading your transaction…" },
+  loadingSlow: {
+    vi: "Hệ thống đang phản hồi chậm. Vui lòng giữ trang này mở.",
+    en: "The system is responding slowly. Please keep this page open.",
+  },
 
   // Amount panel
   amount: { vi: "Số tiền", en: "Amount" },

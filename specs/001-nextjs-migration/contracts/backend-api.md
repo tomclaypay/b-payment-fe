@@ -33,7 +33,8 @@ Trường tài khoản ảo có tên là `vitualTx` (thiếu chữ "r"). Đây l
 
 | Tình huống lỗi | Bản Nuxt | Bản mới |
 |----------------|----------|---------|
-| Lần tải đầu tiên lỗi | "Không tìm thấy giao dịch" | Giữ nguyên |
+| Lần tải đầu tiên bị từ chối (4xx; API thật trả 400 cho đơn sai) | "Không tìm thấy giao dịch" | Giữ nguyên |
+| Lần tải đầu tiên mất mạng hoặc 5xx | "Không tìm thấy giao dịch" | Giữ màn hình đang tải và thử lại tới 90 giây, rồi mới báo không tìm thấy. Quá 8 giây thì báo hệ thống đang chậm (cập nhật 14/12/2026) |
 | Lỗi sau khi đơn đã hiện | "Không tìm thấy giao dịch" | Giữ thông tin, thử lại sau 10 giây (FR-009) |
 
 ## Tạo phiên thanh toán thẻ
