@@ -34,14 +34,14 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 **Purpose**: Có mốc Nuxt chạy được để so sánh, và khung dự án Next
 
 - [X] T001 Xin chủ dự án đồng ý, rồi commit giao diện hai ngôn ngữ hiện có (mọi thay đổi trong `assets/`, `components/`, `constants/`, `layouts/`, `pages/`, `plugins/`, `test/`, `utils/`, `nuxt.config.js`, `package.json`, `tailwind.config.js`) và gắn tag `nuxt-final`. Commit riêng `specs/`, `.specify/`, `.claude/`. Không đưa `.nuxt/` hay `node_modules/` vào
-- [ ] T002 [P] Viết `e2e/make-keys.mjs`: dùng `generateKeyPairSync` của `node:crypto` tạo cặp khoá RSA 2048 chỉ dành cho kiểm thử, ghi `e2e/.keys/private.pem` (PKCS#8) và `e2e/.keys/public.b64` (PEM SPKI bọc base64 trên một dòng, cùng dạng với `PUPLIC_KEY`)
-- [ ] T003 [P] Viết `e2e/mock-api.mjs`: server `node:http` cổng 4010, bật CORS, chọn tình huống theo mã đơn (giải mã từ `data`), đúng các trường trong `contracts/backend-api.md` và `data-model.md` (giữ tên `vitualTx`). Tình huống: `one`, `two` (số ngân hàng), `ok`, `cancel`, `error`, `missing` (404 có `message`), `html500` (lỗi không phải JSON), `slow` (không trả lời), `multi` (ba giao dịch: một `SUCCEED`, hai `INITIAL`), `big` (amount 1250000000), `return-ok` và `return-cancel` (có `returnUrl`), `checkout` (có `cardTx.checkoutUrl`), `saved-card` (có `cardTx.paymentMethodCode`), `reject` (create-order trả 400 có `message`). `create-order` giải mã `data` bằng `e2e/.keys/private.pem` (OAEP-SHA1, từng khối 256 byte), trả `checkoutUrl` khi nội dung có đúng sáu trường theo thứ tự `fullname, mobile, email, address, paymentMethodCode, hashId`, còn lại trả 400. Có thêm hai trang đích `/gateway` và `/shop`
-- [ ] T004 Dựng bản Nuxt làm mốc ở `../../epay-nuxt` theo mục 1 của `specs/001-nextjs-migration/quickstart.md`, build với khoá trong `e2e/.keys/public.b64`, chạy ở cổng 3001. Xong khi `http://localhost:3001/bank?order=one` hiện đủ thông tin (cần T001, T002, T003)
+- [X] T002 [P] Viết `e2e/make-keys.mjs`: dùng `generateKeyPairSync` của `node:crypto` tạo cặp khoá RSA 2048 chỉ dành cho kiểm thử, ghi `e2e/.keys/private.pem` (PKCS#8) và `e2e/.keys/public.b64` (PEM SPKI bọc base64 trên một dòng, cùng dạng với `PUPLIC_KEY`)
+- [X] T003 [P] Viết `e2e/mock-api.mjs`: server `node:http` cổng 4010, bật CORS, chọn tình huống theo mã đơn (giải mã từ `data`), đúng các trường trong `contracts/backend-api.md` và `data-model.md` (giữ tên `vitualTx`). Tình huống: `one`, `two` (số ngân hàng), `ok`, `cancel`, `error`, `missing` (404 có `message`), `html500` (lỗi không phải JSON), `slow` (không trả lời), `multi` (ba giao dịch: một `SUCCEED`, hai `INITIAL`), `big` (amount 1250000000), `return-ok` và `return-cancel` (có `returnUrl`), `checkout` (có `cardTx.checkoutUrl`), `saved-card` (có `cardTx.paymentMethodCode`), `reject` (create-order trả 400 có `message`). `create-order` giải mã `data` bằng `e2e/.keys/private.pem` (OAEP-SHA1, từng khối 256 byte), trả `checkoutUrl` khi nội dung có đúng sáu trường theo thứ tự `fullname, mobile, email, address, paymentMethodCode, hashId`, còn lại trả 400. Có thêm hai trang đích `/gateway` và `/shop`
+- [X] T004 Dựng bản Nuxt làm mốc ở `../../epay-nuxt` theo mục 1 của `specs/001-nextjs-migration/quickstart.md`, build với khoá trong `e2e/.keys/public.b64`, chạy ở cổng 3001. Xong khi `http://localhost:3001/bank?order=one` hiện đủ thông tin (cần T001, T002, T003)
 - [ ] T005 Viết lại `package.json`: `next` 16.5.1, `react` và `react-dom` 19.3.1, `node-rsa` 1.1.1; gói phát triển `tailwindcss` 3.4.19, `postcss`, `autoprefixer`, `@playwright/test` 1.66.0. Lệnh: `dev` và `start` là `node --env-file-if-exists=.env node_modules/next/dist/bin/next dev|start`, `build` là `next build`, `test` là `node --test`, `e2e` là `playwright test`. Bỏ mọi gói Nuxt, Vue, Element UI, axios, lodash, Sass, webpack. Xoá `package-lock.json`, tạo lại `yarn.lock` bằng yarn 1.22.22 (cần T001)
 - [ ] T006 [P] Viết `next.config.mjs`: `turbopack.root` là `import.meta.dirname`, `poweredByHeader: false`, mục `env` chỉ gồm `API_URL` và `PUPLIC_KEY`. Không chặn build khi `API_URL` rỗng (research R5)
 - [ ] T007 [P] Viết `postcss.config.mjs` (tailwindcss, autoprefixer) và sửa `content` trong `tailwind.config.js` thành `./app/**/*.jsx`, `./components/**/*.jsx`; giữ nguyên phần màu
-- [ ] T008 [P] Viết `playwright.config.mjs`: thư mục `e2e`, `channel: "chrome"`, `baseURL` lấy từ `BASE_URL` (mặc định `http://localhost:3002`), `webServer` chạy `node e2e/mock-api.mjs` với `reuseExistingServer: true`, ảnh mẫu lưu ở `e2e/__screenshots__/`
-- [ ] T009 [P] Thêm vào `.gitignore`: `e2e/.keys/`, `e2e/__screenshots__/`, `test-results/`, `playwright-report/`
+- [X] T008 [P] Viết `playwright.config.mjs`: thư mục `e2e`, `channel: "chrome"`, `baseURL` lấy từ `BASE_URL` (mặc định `http://localhost:3002`), `webServer` chạy `node e2e/mock-api.mjs` với `reuseExistingServer: true`, ảnh mẫu lưu ở `e2e/__screenshots__/`
+- [X] T009 [P] Thêm vào `.gitignore`: `e2e/.keys/`, `e2e/__screenshots__/`, `test-results/`, `playwright-report/`
 
 ---
 
@@ -75,8 +75,8 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T021 [US1] Viết `e2e/transfer.spec.mjs`, tìm phần tử theo vai trò và chữ, không theo lớp CSS; dùng `page.clock` để tua 10 giây và `page.route` cho chuỗi phản hồi. Gồm: đủ thông tin trên ba trang; sao chép bốn ô (`2500000` và số tài khoản không có khoảng trắng); đổi ngân hàng làm đổi cả bốn thông tin; địa chỉ ảnh VietQR đúng từng ký tự theo `contracts/backend-api.md` (chặn mạng ra ngoài); chờ sang thành công và sang huỷ trong 10 giây; ngừng gọi API sau kết quả cuối; giữ ngân hàng đang chọn qua lần cập nhật; lỗi ở lần tải đầu hiện "Không tìm thấy giao dịch". Gắn thẻ `@fr009` cho: lỗi 500 nhiều lần, ngắt mạng 60 giây rồi có lại và nhận kết quả trong 10 giây. Gắn thẻ `@fr025` cho: phản hồi "đang chờ" về muộn sau "thành công" không làm đổi kết quả
-- [ ] T022 [US1] Chạy `e2e/transfer.spec.mjs` trên bản Nuxt: `--grep-invert "@fr009|@fr025"` phải đạt hết, `--grep "@fr009|@fr025"` phải **không đạt**. Kịch bản nào khác hỏng thì sửa kịch bản, không sửa bản Nuxt
+- [X] T021 [US1] Viết `e2e/transfer.spec.mjs`, tìm phần tử theo vai trò và chữ, không theo lớp CSS; dùng `page.clock` để tua 10 giây và `page.route` cho chuỗi phản hồi. Gồm: đủ thông tin trên ba trang; sao chép bốn ô (`2500000` và số tài khoản không có khoảng trắng); đổi ngân hàng làm đổi cả bốn thông tin; địa chỉ ảnh VietQR đúng từng ký tự theo `contracts/backend-api.md` (chặn mạng ra ngoài); chờ sang thành công và sang huỷ trong 10 giây; ngừng gọi API sau kết quả cuối; giữ ngân hàng đang chọn qua lần cập nhật; lỗi ở lần tải đầu hiện "Không tìm thấy giao dịch". Gắn thẻ `@fr009` cho: lỗi 500 nhiều lần, ngắt mạng 60 giây rồi có lại và nhận kết quả trong 10 giây. Gắn thẻ `@fr025` cho: phản hồi "đang chờ" về muộn sau "thành công" không làm đổi kết quả
+- [X] T022 [US1] Chạy `e2e/transfer.spec.mjs` trên bản Nuxt: `--grep-invert "@fr009|@fr025"` phải đạt hết, `--grep "@fr009|@fr025"` phải **không đạt**. Kịch bản nào khác hỏng thì sửa kịch bản, không sửa bản Nuxt
 
 ### Implementation for User Story 1
 
@@ -101,7 +101,7 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T031 [US2] Viết `e2e/links.spec.mjs` theo `contracts/urls.md`: năm đường dẫn mở đúng màn hình (gắn thẻ `@card`, `@virtuals`); chữ hoa như `/Bank`, `/CARD`; dấu `/` ở cuối giữ nguyên tham số; mã đơn `a+b/c=` gửi lên đúng `a%2Bb%2Fc%3D`; đường dẫn lạ trả 404; `returnUrl` chuyển ngay ở `/bank`, `/virtual`, `/virtuals` nhưng không ở `/`; `redirectURL` hợp lệ hiện nút, đồng hồ bắt đầu từ 10, hiện 0 rồi chuyển đúng một lần; `javascript:` không chạy và không hiện nút; chấp nhận đường dẫn mở ứng dụng. Chạy trên bản Nuxt: phải đạt hết
+- [X] T031 [US2] Viết `e2e/links.spec.mjs` theo `contracts/urls.md`: năm đường dẫn mở đúng màn hình (gắn thẻ `@card`, `@virtuals`); chữ hoa như `/Bank`, `/CARD`; dấu `/` ở cuối giữ nguyên tham số; mã đơn `a+b/c=` gửi lên đúng `a%2Bb%2Fc%3D`; đường dẫn lạ trả 404; `returnUrl` chuyển ngay ở `/bank`, `/virtual`, `/virtuals` nhưng không ở `/`; `redirectURL` hợp lệ hiện nút, đồng hồ bắt đầu từ 10, hiện 0 rồi chuyển đúng một lần; `javascript:` không chạy và không hiện nút; chấp nhận đường dẫn mở ứng dụng. Chạy trên bản Nuxt: phải đạt hết
 
 ### Implementation for User Story 2
 
@@ -122,7 +122,7 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T036 [US3] Viết `e2e/card.spec.mjs` và cho đạt trên bản Nuxt: gửi biểu mẫu trống hiện bốn lỗi và không gọi API; ô rỗng và ô sai định dạng có câu lỗi khác nhau; lỗi số điện thoại chỉ đổi khi rời ô; ô toàn dấu cách được chấp nhận; gửi hợp lệ thì API giả giải mã đúng và trang sang `/gateway`; bấm hai lần chỉ tạo một yêu cầu; `reject` hiện nguyên văn lỗi, giữ dữ liệu, bấm lại được; `checkout` sang thẳng cổng thẻ; `saved-card` chọn sẵn đúng thẻ; ba kết quả `ok`, `cancel`, `error` có số tiền và mã giao dịch; trang thẻ chỉ tải đơn một lần; `missing` hiện thông báo của API và "Không tìm thấy giao dịch"; không có thông tin cá nhân trong địa chỉ trang, console hay bộ nhớ trình duyệt (FR-014)
+- [X] T036 [US3] Viết `e2e/card.spec.mjs` và cho đạt trên bản Nuxt: gửi biểu mẫu trống hiện bốn lỗi và không gọi API; ô rỗng và ô sai định dạng có câu lỗi khác nhau; lỗi số điện thoại chỉ đổi khi rời ô; ô toàn dấu cách được chấp nhận; gửi hợp lệ thì API giả giải mã đúng và trang sang `/gateway`; bấm hai lần chỉ tạo một yêu cầu; `reject` hiện nguyên văn lỗi, giữ dữ liệu, bấm lại được; `checkout` sang thẳng cổng thẻ; `saved-card` chọn sẵn đúng thẻ; ba kết quả `ok`, `cancel`, `error` có số tiền và mã giao dịch; trang thẻ chỉ tải đơn một lần; `missing` hiện thông báo của API và "Không tìm thấy giao dịch"; không có thông tin cá nhân trong địa chỉ trang, console hay bộ nhớ trình duyệt (FR-014)
 
 ### Implementation for User Story 3
 
@@ -143,7 +143,7 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T041 [US4] Viết `e2e/split.spec.mjs` và cho đạt trên bản Nuxt: tổng tiền, số tiền và nhãn trạng thái từng giao dịch; chọn giao dịch nào thì thông tin và ảnh QR của đúng giao dịch đó; giao dịch `SUCCEED` thay QR bằng thông báo đã nhận; trạng thái lạ không nhãn, không QR; giữ giao dịch đang chọn sau khi tua 10 giây; không hiện nội dung chuyển khoản
+- [X] T041 [US4] Viết `e2e/split.spec.mjs` và cho đạt trên bản Nuxt: tổng tiền, số tiền và nhãn trạng thái từng giao dịch; chọn giao dịch nào thì thông tin và ảnh QR của đúng giao dịch đó; giao dịch `SUCCEED` thay QR bằng thông báo đã nhận; trạng thái lạ không nhãn, không QR; giữ giao dịch đang chọn sau khi tua 10 giây; không hiện nội dung chuyển khoản
 
 ### Implementation for User Story 4
 

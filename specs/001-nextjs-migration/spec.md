@@ -213,6 +213,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 - **Chuyển toàn bộ trong một lần**, thay thế ngay trong cùng kho mã và cùng địa chỉ; không chạy song song hai nền tảng lâu dài.
 - **"Lỗi" trong FR-009 gồm cả mất mạng lẫn phản hồi lỗi từ hệ thống phía sau**, vì sau khi đơn đã hiện thì giữ lại thông tin an toàn hơn là xoá đi.
 - **FR-025 được thêm ngày 14/12/2026** theo quyết định của chủ sản phẩm. Lỗi đã được mô phỏng lại bằng logic của bản hiện tại, chưa thử với hệ thống phía sau thật.
+- **Thanh tải mặc định của nền tảng cũ không được dựng lại**: bản hiện tại nháy một vạch đen cao 2px ở mép trên màn hình khoảng nửa giây mỗi lần gọi hệ thống phía sau. Đây là phần có sẵn của nền tảng cũ, không thuộc thiết kế. Phát hiện ngày 14/12/2026 khi chụp ảnh mẫu, cần chủ sản phẩm xác nhận.
 - **Trang thẻ không tự cập nhật trạng thái** như bốn trang chuyển khoản. Bản hiện tại hoạt động như vậy và được giữ nguyên.
 - **Giữ nguyên các trường hợp hiện đang để trống**: danh sách ngân hàng hoặc giao dịch rỗng, và trạng thái thẻ ngoài các trạng thái đã biết. Nếu muốn có thông báo riêng, cần quyết định ở bước làm rõ.
 - **Thông báo lỗi do hệ thống phía sau trả về** hiện nguyên văn, không được dịch.
