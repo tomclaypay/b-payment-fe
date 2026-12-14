@@ -231,6 +231,18 @@ test("the card order is loaded once", async ({ page }) => {
   expect(calls).toHaveLength(1);
 });
 
+test("a first load that is lost is tried again", async ({ page }) => {
+  await page.clock.install();
+  const calls = await replyWith(page, 502, "offline", order("/card", "x"));
+  await page.goto("/card?order=any");
+  for (let i = 1; i <= 2; i++) {
+    await expect.poll(() => calls.length).toBe(i);
+    await expect(page.getByRole("status")).toBeVisible();
+    await page.clock.runFor(5000);
+  }
+  await expect(pay(page)).toBeVisible();
+});
+
 test("an unknown order shows the API message and the not-found screen", async ({ page }) => {
   await page.goto("/card?order=missing");
   await expect(heading(page, "Không tìm thấy giao dịch")).toBeVisible();

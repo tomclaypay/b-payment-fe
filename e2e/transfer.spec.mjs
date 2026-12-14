@@ -132,15 +132,50 @@ test("an empty reply changes nothing", async ({ page }) => {
   await expect(success(page)).toBeVisible();
 });
 
-for (const reply of [404, 500, "offline"])
-  test(`first load failing with ${reply} says the order was not found`, async ({ page }) => {
-    await open(page, reply);
+for (const reply of [400, 404])
+  test(`first load refused with ${reply} says the order was not found`, async ({ page }) => {
+    const calls = await open(page, reply);
     await expect(notFound(page)).toBeVisible();
     await expect(button(page, "Tải lại trang")).toBeVisible();
+    await page.clock.runFor(30_000);
+    expect(calls).toHaveLength(1);
   });
 
+// The API sleeps when nobody uses it, and phones lose their network for a moment.
+for (const reply of [502, "offline"])
+  test(`first load lost to ${reply} keeps trying and then shows the order`, async ({ page }) => {
+    const calls = await open(page, reply, reply, pending);
+    for (let i = 1; i <= 2; i++) {
+      await expect.poll(() => calls.length).toBe(i);
+      await expect(page.getByRole("status")).toContainText("Đang tải giao dịch…");
+      await expect(notFound(page)).toHaveCount(0);
+      await page.clock.runFor(10_000);
+    }
+    await expect(ready(page)).toBeVisible();
+  });
+
+test("an API that stays down is reported after a minute and a half", async ({ page }) => {
+  const calls = await open(page, 502);
+  for (let i = 1; i <= 9; i++) {
+    await expect.poll(() => calls.length).toBe(i);
+    await expect(notFound(page)).toHaveCount(0);
+    await page.clock.runFor(10_000);
+  }
+  await expect(notFound(page)).toBeVisible();
+});
+
+test("a slow first load says so", async ({ page }) => {
+  const calls = await open(page, new Promise(() => {}));
+  const slow = page.getByText("Hệ thống đang phản hồi chậm.");
+  await expect.poll(() => calls.length).toBe(1);
+  await expect(page.getByText("Đang tải giao dịch…")).toBeVisible();
+  await expect(slow).toHaveCount(0);
+  await page.clock.runFor(8000);
+  await expect(slow).toBeVisible();
+});
+
 test("reload button loads the order again", async ({ page }) => {
-  await open(page, 500, pending);
+  await open(page, 404, pending);
   await button(page, "Tải lại trang").click();
   await expect(ready(page)).toBeVisible();
 });

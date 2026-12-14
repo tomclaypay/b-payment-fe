@@ -10,9 +10,19 @@ test("a slow API shows the loading state, not a blank page", async ({ page }) =>
 test("an error page instead of JSON is handled", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.clock.install();
   for (const path of ["/bank", "/card"]) {
     await page.goto(`${path}?order=html500`);
-    await expect(heading(page, "Không tìm thấy giao dịch")).toBeVisible();
+    await expect(page.getByRole("status")).toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          await page.clock.runFor(10_000);
+          return heading(page, "Không tìm thấy giao dịch").count();
+        },
+        { intervals: [100] }
+      )
+      .toBe(1);
   }
   expect(errors).toEqual([]);
 });

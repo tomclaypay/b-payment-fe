@@ -171,7 +171,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 
 **Giao diện và ngôn ngữ**
 
-- **FR-016**: Mọi màn hình PHẢI giữ giao diện, câu chữ và thứ tự nội dung của bản hiện tại, trên cả điện thoại và máy tính.
+- **FR-016**: Mọi màn hình PHẢI giữ giao diện, câu chữ và thứ tự nội dung của bản hiện tại, trên cả điện thoại và máy tính. Thay đổi đã được đồng ý ngày 14/12/2026: từ 640px đến 1023px chuyển sang hai cột để thông tin và mã QR nằm cạnh nhau.
 - **FR-017**: Toàn bộ chữ do trang tạo ra PHẢI có đủ tiếng Việt và tiếng Anh; mặc định là tiếng Việt.
 - **FR-018**: Lựa chọn ngôn ngữ PHẢI được nhớ ít nhất 12 tháng trên cùng trình duyệt. Lựa chọn khách đã lưu ở bản hiện tại PHẢI còn hiệu lực trên bản mới.
 - **FR-019**: Khách PHẢI hoàn tất được mọi thao tác chỉ bằng bàn phím, và mọi ô nhập, nút bấm, ảnh mang thông tin PHẢI có tên để trình đọc màn hình đọc được.
@@ -182,7 +182,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 - **FR-021**: Bản mới PHẢI làm việc với hệ thống phía sau hiện tại mà không đòi hỏi thay đổi nào ở đó.
 - **FR-022**: Người vận hành PHẢI quay lại được bản cũ mà trang bán hàng không phải thay đổi gì.
 - **FR-023**: Khi hoàn tất, mã nguồn và các gói phụ thuộc của nền tảng cũ PHẢI được gỡ bỏ, chỉ còn một bản ứng dụng được bảo trì.
-- **FR-024**: Ngoài FR-009 và FR-025, bản mới KHÔNG được thay đổi hành vi nào khác mà khách hoặc trang bán hàng nhận thấy được.
+- **FR-024**: Ngoài FR-009 và FR-025, bản mới KHÔNG được thay đổi hành vi nào khác mà khách hoặc trang bán hàng nhận thấy được. Ngoại lệ thêm ngày 14/12/2026: lần tải đầu tiên mất mạng hoặc lỗi 5xx thì thử lại tới 90 giây thay vì báo ngay không tìm thấy.
 
 ### Key Entities
 
@@ -202,7 +202,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 - **SC-003**: Khi ngắt mạng 60 giây trên trang chuyển khoản đang mở, thông tin còn nguyên trong 100% lần thử, và trạng thái mới nhất hiện ra trong vòng 10 giây sau khi có mạng.
 - **SC-004**: Trên điện thoại tầm trung dùng mạng 4G, khách thấy thông tin thanh toán trong vòng 3 giây ở ít nhất 95% lần mở, và không chậm hơn bản hiện tại trong cùng điều kiện đo.
 - **SC-005**: 100% màn hình và thông báo do trang tạo ra hiện đúng ở cả hai ngôn ngữ, không sót chữ của ngôn ngữ kia (trừ nút đổi ngôn ngữ).
-- **SC-006**: Không màn hình nào bị tràn ngang ở bề rộng từ 320px đến 1920px, kể cả với số tiền hàng tỷ.
+- **SC-006**: Không màn hình nào bị tràn ngang ở bề rộng từ 320px đến 1920px, kể cả với số tiền hàng tỷ. Từ 14/12/2026 kiểm tra thêm ở 280px, 3440px, điện thoại xoay ngang, và chữ phóng to 200% (`e2e/devices.spec.mjs`).
 - **SC-007**: Điểm kiểm tra trợ năng tự động của mọi màn hình không thấp hơn bản hiện tại (100/100 ở trang chuyển khoản và trang thẻ, đo ngày 14/12/2026).
 - **SC-008**: Trong 7 ngày đầu sau khi chuyển, tỷ lệ đơn hoàn tất không thấp hơn trung bình của 7 ngày liền trước quá 1 điểm phần trăm.
 

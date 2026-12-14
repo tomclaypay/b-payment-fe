@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { post } from "../utils/api";
+import { PATIENCE, post } from "../utils/api";
 import BankTransfer from "./BankTransfer";
 import OrderResult from "./OrderResult";
 import SplitTransfer from "./SplitTransfer";
@@ -20,6 +20,7 @@ export default function OrderPage({ path, view, code, redirectURL, followReturnU
   useEffect(() => {
     let shown = false;
     let stopped = false;
+    const giveUp = Date.now() + PATIENCE;
     const stop = () => {
       stopped = true;
       clearInterval(timer);
@@ -34,10 +35,11 @@ export default function OrderPage({ path, view, code, redirectURL, followReturnU
         if (!isFinal(next)) return;
         stop();
         if (followReturnUrl && next.returnUrl) window.location = next.returnUrl;
-      } catch {
+      } catch (error) {
         // Once the details are on screen someone may be copying them: keep them and
-        // let the next round try again.
-        if (stopped || shown) return;
+        // let the next round try again. The same goes for a first load that was not
+        // refused, only lost.
+        if (stopped || shown || (!error.refused && Date.now() < giveUp)) return;
         stop();
         setFailed(true);
       }

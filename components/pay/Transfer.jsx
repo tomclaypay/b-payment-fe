@@ -37,7 +37,7 @@ export default function Transfer({
       }
       stand={
         (qr || stand) && (
-          <div className="mx-auto w-[300px] max-w-full rounded-2xl bg-white p-4 text-center lg:mx-0">
+          <div className="mx-auto w-[300px] max-w-full rounded-2xl bg-white p-4 text-center sm:mx-0">
             {stand || (
               <>
                 <img src={qr} alt={t("qrAlt", { amount: price })} className="w-full" />

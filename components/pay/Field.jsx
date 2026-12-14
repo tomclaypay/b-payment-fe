@@ -49,7 +49,7 @@ export default function Field({ label, value, copy, hint, digits, mark }) {
         {copy ? (
           <button
             type="button"
-            className={`min-h-[44px] w-28 shrink-0 rounded-lg text-sm font-semibold transition-colors ${
+            className={`min-h-[44px] w-28 max-w-[35vw] shrink-0 rounded-lg text-sm font-semibold transition-colors ${
               done ? "bg-paid text-white" : "bg-mist hover:bg-flame"
             }`}
             aria-label={done ? undefined : `${t("copy")}: ${label}`}

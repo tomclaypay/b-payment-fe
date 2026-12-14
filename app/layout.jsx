@@ -22,10 +22,10 @@ export default async function Layout({ children }) {
         <Locale initial={locale}>
           <Toast>
             <div className="relative">
-              <header className="absolute inset-x-0 top-0 z-10 flex h-16 items-center justify-between px-5 lg:h-24 lg:px-10">
+              <header className="header">
                 <div className="flex items-center gap-1">
-                  <img src={logo.src} alt="" className="h-9 brightness-0 invert" />
-                  <span className="text-2xl font-extrabold tracking-tight">EPAY</span>
+                  <img src={logo.src} alt="" className="h-9 max-h-[11.25vw] brightness-0 invert" />
+                  <span className="header__name">EPAY</span>
                 </div>
                 <LanguageButton />
               </header>
