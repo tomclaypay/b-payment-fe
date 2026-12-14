@@ -1,21 +1,22 @@
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Tạo thư mục app
-WORKDIR /usr/src/nuxt-app
+WORKDIR /usr/src/app
 
 # Copy package.json trước để tận dụng cache layer
 COPY package.json yarn.lock ./
 
-# Cài dependencies
-RUN yarn install --frozen-lockfile
+# Cài dependencies, bỏ cache của yarn (1,8 GB) để image nhẹ hơn
+RUN yarn install --frozen-lockfile && yarn cache clean
 
 # Copy toàn bộ source code
 COPY . .
 
-# Biến môi trường cho Nuxt
-ENV NUXT_HOST=0.0.0.0
-ENV NUXT_PORT=3000
+# Cổng trong container, được ưu tiên hơn PORT trong .env
+ENV PORT=3000
+ENV NEXT_TELEMETRY_DISABLED=1
 
+# API_URL được ghi vào code lúc build, đổi giá trị thì phải build lại
 ARG API_URL
 ENV API_URL=${API_URL}
 
