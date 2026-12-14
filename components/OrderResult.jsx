@@ -12,15 +12,16 @@ export default function OrderResult({ order, redirectURL }) {
   const [seconds, setSeconds] = useState(10);
   const paid = order.status === "SUCCEED";
 
-  // Nothing re-runs this after the redirect at 0, so it happens once.
   useEffect(() => {
     if (!target) return;
-    const timer = setTimeout(() => {
-      if (seconds > 0) setSeconds(seconds - 1);
-      else window.location.href = target;
+    let left = 10;
+    const timer = setInterval(() => {
+      if (left > 0) return setSeconds(--left);
+      clearInterval(timer);
+      window.location.href = target;
     }, 1000);
-    return () => clearTimeout(timer);
-  }, [seconds, target]);
+    return () => clearInterval(timer);
+  }, [target]);
 
   return (
     <Shell amount={order.amount} label={t("amount")} currency="VND">

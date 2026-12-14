@@ -113,7 +113,7 @@ for (const [card, values] of [
     page.on("console", (m) => logs.push(m.text()));
     const sent = submissions(page);
     await open(page);
-    if (card) await page.getByRole("radio", { name: card }).check({ force: true });
+    if (card) await page.getByAltText(card, { exact: true }).click();
     await fill(page, values);
     const before = await page.evaluate(() =>
       JSON.stringify([location.href, { ...localStorage }, { ...sessionStorage }, document.cookie])

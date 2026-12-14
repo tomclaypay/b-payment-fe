@@ -300,13 +300,17 @@ body {
   width: 30px;
   height: 30px;
   color: theme("colors.ink");
-  animation: sending 2s linear infinite;
 }
 
+/* Turn the circle, not the svg: leaving the page while an svg turns stops every
+   later animation in Safari 15. */
 .sending circle {
   stroke-dasharray: 90, 150;
   stroke-dashoffset: 0;
-  animation: sending-dash 1.5s ease-in-out infinite;
+  transform-origin: 50px 50px;
+  animation:
+    sending 2s linear infinite,
+    sending-dash 1.5s ease-in-out infinite;
 }
 
 @keyframes sending {
