@@ -180,9 +180,7 @@ description: "Task list: chuyển trang thanh toán EPAY sang Next.js"
 - [X] T045 [P] [US6] Viết `.dockerignore` loại `node_modules`, `.next`, `.nuxt`, `.git`, `e2e`, `specs`, `.specify`, `.claude`. **Không** loại `.env`, vì nó cung cấp `PUPLIC_KEY`
 - [X] T046 [P] [US6] Sửa `Dockerfile` theo `contracts/deployment.md`: `node:24-alpine`, thay `NUXT_HOST` và `NUXT_PORT` bằng `PORT=3000`, thêm `NEXT_TELEMETRY_DISABLED=1`, giữ `ARG API_URL`, `yarn install --frozen-lockfile`, `yarn build`, `yarn start`
 - [X] T047 [US6] Bật Docker, build `Dockerfile` với `--build-arg API_URL=http://localhost:4010`, chạy `-p 3000:3000`: năm đường dẫn mở được, cổng trong container là 3000 dù `.env` ghi 3001 (cần T045, T046)
-- [ ] T048 [US6] Thử quay lại bản cũ theo `specs/001-nextjs-migration/contracts/deployment.md`: build image từ tag `nuxt-final`, thay cho image mới ở cùng cổng, mở lại cùng năm đường dẫn; lựa chọn ngôn ngữ đã lưu vẫn còn; trang chuyển khoản mở từ trước lúc đổi bản vẫn nhận được kết quả (cần T047)
-  - Đã đạt: đổi qua lại hai bản ở cổng 3000, năm đường dẫn mở được, giữ ngôn ngữ, trang mở từ trước vẫn nhận kết quả. Bản Nuxt lúc đó chạy trực tiếp trên máy, không phải từ image.
-  - Còn thiếu: image từ tag `nuxt-final`. `nuxt build` trong Docker xong, nhưng bước xuất image hỏng vì ổ C của máy thử hết chỗ. Cần khoảng 10 GB trống rồi chạy `git archive nuxt-final | docker build --build-arg API_URL=… -t epay-nuxt -`.
+- [X] T048 [US6] Thử quay lại bản cũ theo `specs/001-nextjs-migration/contracts/deployment.md`: build image từ tag `nuxt-final`, thay cho image mới ở cùng cổng, mở lại cùng năm đường dẫn; lựa chọn ngôn ngữ đã lưu vẫn còn; trang chuyển khoản mở từ trước lúc đổi bản vẫn nhận được kết quả (cần T047)
 
 **Checkpoint**: Triển khai và quay lại đều đã thử
 

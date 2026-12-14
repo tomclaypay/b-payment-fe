@@ -108,7 +108,7 @@ Kịch bản gửi thẻ dùng một cặp khoá tạo riêng cho kiểm thử: 
 - Số của `/card` không gồm thư viện mã hoá (khoảng 170 KB), vì thư viện này tải sau khi biểu mẫu đã hiện.
 - Trợ năng: Lighthouse 100/100 ở 13 màn hình, cả hai ngôn ngữ, cả hai bản.
 - Bàn phím: sao chép, đổi ngân hàng, chọn giao dịch và gửi thẻ đều có kịch bản trong `e2e/edge.spec.mjs`.
-- Docker: trang mở được ở cổng 3000 dù `.env` ghi 3001. Image đã thử được build trước khi thêm `yarn cache clean` và trước khi đổi phông chữ.
+- Docker: image mới (995 MB) và image từ tag `nuxt-final` (966 MB) đều mở được năm đường dẫn ở cổng 3000 dù `.env` ghi 3001. Đổi qua lại hai image, trang chuyển khoản mở từ trước vẫn nhận kết quả sau khoảng 5 giây và lựa chọn ngôn ngữ vẫn còn. Build bản cũ: `git archive nuxt-final | docker build --build-arg API_URL=… -t epay-nuxt -`.
 
 Dòng "API thật" là bắt buộc trước khi đưa lên. API giả không chứng minh được hệ thống phía sau giải mã đúng dữ liệu thẻ.
 
