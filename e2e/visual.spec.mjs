@@ -1,5 +1,6 @@
-// Screenshots come from the Nuxt baseline: BASE_URL=http://localhost:3001 yarn e2e visual --update-snapshots
-// Never update them from the Next.js build, or the comparison proves nothing.
+// The 768px screenshots come from Next.js, where that width has two columns. All others
+// still come from the last Nuxt version. Update only the ones a change is meant to
+// affect: yarn e2e visual --update-snapshots=changed, then look at every changed file.
 import { english, expect, messages, test } from "./fixtures.mjs";
 import { screens } from "./screens.mjs";
 

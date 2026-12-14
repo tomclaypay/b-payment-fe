@@ -65,7 +65,7 @@ export default function CardPayment({ code }) {
       amount={order.amount}
       label={t("amount")}
       summary={
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1">
           <dt>{t("reference")}</dt>
           <dd className="break-words font-semibold">{order.ref}</dd>
           <dt>{t("description")}</dt>
@@ -194,7 +194,7 @@ function CardForm({ code, savedMethod, onError }) {
       <form autoComplete="off" className="mt-8" onSubmit={submit}>
         <fieldset className="mb-6">
           <legend className="mb-2 font-semibold">{t("cardType")}</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {methods.map(({ name, label, logo }) => (
               <label key={name}>
                 <input

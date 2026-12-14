@@ -24,7 +24,7 @@ export default function Shell({ amount, label, currency, summary, stand, childre
       </div>
 
       <div className="pay__main">
-        <div className="mx-auto w-full max-w-[560px] lg:mx-0">
+        <div className="mx-auto w-full max-w-[560px] sm:mx-0">
           {children ?? <Loading />}
         </div>
       </div>
