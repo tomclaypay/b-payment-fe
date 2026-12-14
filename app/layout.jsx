@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { preconnect } from "react-dom";
 import logo from "../assets/images/logo.png";
 import Locale, { LanguageButton } from "../components/Locale";
 import Toast from "../components/Toast";
@@ -13,6 +14,7 @@ export const metadata = {
 export default async function Layout({ children }) {
   const saved = (await cookies()).get("epay_lang")?.value;
   const locale = saved === "en" ? "en" : "vi";
+  if (process.env.API_URL) preconnect(process.env.API_URL, { crossOrigin: "anonymous" });
 
   return (
     <html lang={locale}>

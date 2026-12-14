@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { methods } from "../constants";
 import { post } from "../utils/api";
-import { rsaEncrypt } from "../utils/crypto";
 import { useLocale } from "./Locale";
 import NotFound from "./pay/NotFound";
 import Result from "./pay/Result";
@@ -24,6 +23,9 @@ const checks = {
     !value ? "emailRequired" : patternEmail.test(value) ? null : "emailInvalid",
   address: (value) => (value ? null : "addressRequired"),
 };
+
+// Over half of this page's code. Loaded once the form is showing, not before.
+const loadCrypto = () => import("../utils/crypto");
 
 export default function CardPayment({ code }) {
   const { t } = useLocale();
@@ -96,6 +98,10 @@ function CardForm({ code, savedMethod, onError }) {
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
 
+  useEffect(() => {
+    loadCrypto().catch(() => {}); // submitting tries again
+  }, []);
+
   const check = (name, value) =>
     setErrors((all) => ({ ...all, [name]: checks[name](value) }));
 
@@ -110,6 +116,7 @@ function CardForm({ code, savedMethod, onError }) {
 
     setSending(true);
     try {
+      const { rsaEncrypt } = await loadCrypto();
       const { fullname, mobile, email, address } = form;
       const data = rsaEncrypt(process.env.PUPLIC_KEY, {
         fullname,

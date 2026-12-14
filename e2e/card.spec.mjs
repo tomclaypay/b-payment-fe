@@ -248,3 +248,21 @@ test("the clear button empties a field", async ({ page }) => {
   await expect(address).toHaveValue("");
   await expect(address).toBeFocused();
 });
+
+// Only the Next.js version loads the encryption code after the form.
+test("payment still works after the encryption code failed to load once @next", async ({ page }) => {
+  let blocked = 0;
+  await page.route("**/*.js", async (route) => {
+    const response = await route.fetch();
+    if (blocked === 0 && (await response.text()).includes("oaep")) {
+      blocked++;
+      return route.abort();
+    }
+    return route.fulfill({ response });
+  });
+  await open(page);
+  await expect.poll(() => blocked).toBe(1);
+  await fill(page, details);
+  await pay(page).click();
+  await page.waitForURL(`${GATEWAY}?**`);
+});
