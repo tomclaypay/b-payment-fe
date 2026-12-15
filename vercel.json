@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": { "update-ui": false, "responsive": false } }
+  "git": { "deploymentEnabled": { "update-ui": false, "responsive": false, "logo": false } }
 }

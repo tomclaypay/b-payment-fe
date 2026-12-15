@@ -1,6 +1,6 @@
-// The 768px screenshots come from Next.js, where that width has two columns. All others
-// still come from the last Nuxt version. Update only the ones a change is meant to
-// affect: yarn e2e visual --update-snapshots=changed, then look at every changed file.
+// Screenshots come from Next.js. Before the logo change on 15/12/2026 they were checked
+// against the last Nuxt version, and matched it. Update only the ones a change is meant
+// to affect: yarn e2e visual --update-snapshots=changed, then look at every changed file.
 import { english, expect, messages, test } from "./fixtures.mjs";
 import { screens } from "./screens.mjs";
 

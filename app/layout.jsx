@@ -23,10 +23,7 @@ export default async function Layout({ children }) {
           <Toast>
             <div className="relative">
               <header className="header">
-                <div className="flex items-center gap-1">
-                  <img src={logo.src} alt="" className="h-9 max-h-[11.25vw] brightness-0 invert" />
-                  <span className="header__name">EPAY</span>
-                </div>
+                <img src={logo.src} alt="VA Speedpay" className="w-36 max-w-[35vw] brightness-0 invert" />
                 <LanguageButton />
               </header>
               {children}

@@ -171,7 +171,7 @@ Người vận hành triển khai bản mới theo quy trình hiện có và đ�
 
 **Giao diện và ngôn ngữ**
 
-- **FR-016**: Mọi màn hình PHẢI giữ giao diện, câu chữ và thứ tự nội dung của bản hiện tại, trên cả điện thoại và máy tính. Thay đổi đã được đồng ý ngày 14/12/2026: từ 640px đến 1023px chuyển sang hai cột để thông tin và mã QR nằm cạnh nhau.
+- **FR-016**: Mọi màn hình PHẢI giữ giao diện, câu chữ và thứ tự nội dung của bản hiện tại, trên cả điện thoại và máy tính. Thay đổi đã được đồng ý ngày 14/12/2026: từ 640px đến 1023px chuyển sang hai cột để thông tin và mã QR nằm cạnh nhau. Ngày 15/12/2026 đổi logo sang VA Speedpay theo yêu cầu của chủ dự án.
 - **FR-017**: Toàn bộ chữ do trang tạo ra PHẢI có đủ tiếng Việt và tiếng Anh; mặc định là tiếng Việt.
 - **FR-018**: Lựa chọn ngôn ngữ PHẢI được nhớ ít nhất 12 tháng trên cùng trình duyệt. Lựa chọn khách đã lưu ở bản hiện tại PHẢI còn hiệu lực trên bản mới.
 - **FR-019**: Khách PHẢI hoàn tất được mọi thao tác chỉ bằng bàn phím, và mọi ô nhập, nút bấm, ảnh mang thông tin PHẢI có tên để trình đọc màn hình đọc được.
