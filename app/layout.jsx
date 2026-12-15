@@ -6,7 +6,7 @@ import Toast from "../components/Toast";
 import "./globals.css";
 
 export const metadata = {
-  title: "EPAY",
+  title: "VA Speedpay",
   icons: "/favicon.png",
   formatDetection: { telephone: false },
 };

@@ -118,11 +118,11 @@ body {
   min-height: 100dvh; /* without the browser's own bars on phones */
 }
 
-/* Blue panel artwork: the logo's flame, blown up and cropped. */
+/* Blue panel artwork: the logo's lightning bolt, blown up and cropped. */
 .pay::before {
   content: "";
   grid-area: 1 / 1;
-  background: theme("colors.flame") url("../assets/images/flame.svg") no-repeat
+  background: theme("colors.flame") url("../assets/images/bolt.svg") no-repeat
     right -40px top -60px / auto 420px;
 }
 
