@@ -52,7 +52,7 @@ for (const [width, height] of [[320, 568], [390, 844], [820, 1180]])
       await expect(page.locator(action).first()).toBeVisible();
       await page.addStyleTag({ content: "html { font-size: 200% }" });
       expect.soft(await overflow(page), path).toBeLessThanOrEqual(0);
-      const name = await page.locator(".header__name").boundingBox();
+      const name = await page.locator("header img").boundingBox();
       const language = await page.locator("header button").boundingBox();
       expect.soft(name.x + name.width, `${path} logo and language`).toBeLessThan(language.x);
     }
